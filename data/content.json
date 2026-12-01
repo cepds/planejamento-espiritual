@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-01T09:54:36.543Z",
+  "updatedAt": "2026-12-01T20:53:23.447Z",
   "timezone": "America/Sao_Paulo",
   "updateRules": {
     "daily": "00:00 de Brasília, com leituras antecipadas",
@@ -1550,6 +1550,6 @@
       "videoImageUrl": null
     }
   ],
-  "previousUpdatedAt": "2026-11-30T19:00:08.515Z",
+  "previousUpdatedAt": "2026-12-01T09:54:36.543Z",
   "errors": []
 }
