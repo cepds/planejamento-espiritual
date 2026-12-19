@@ -678,7 +678,7 @@ test('A Sentinela tem pré-carregamento semanal e vira na segunda sem depender d
   assert.match(reader,/renderWatchtowerOnly\(incoming\)/);
   assert.match(updater,/watchtowerNext = await getWatchtowerStudy\(followingMonday\)/);
   assert.match(updater,/watchtower, watchtowerNext, covers/);
-  assert.match(html,/reader\.js\?v=21/);
+  assert.match(html,/reader\.js\?v=22/);
 });
 
 test('Agenda compacta preserva acesso à agenda completa e aos eventos',()=>{
