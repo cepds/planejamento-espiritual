@@ -1011,7 +1011,7 @@
     const item = selected && Array.isArray(content?.dailyAudio) &&
       content.dailyAudio.find(entry => entry.date === selected.date);
     const path = item?.path || '';
-    const valid = item?.voice === 'pt-BR-Chirp3-HD-Charon' &&
+    const valid = item?.voice === 'pm_alex' &&
       /^audio\/daily\/\d{4}-\d{2}-\d{2}-[a-f0-9]{24}\.mp3$/.test(path) &&
       path.startsWith('audio/daily/' + selected?.date + '-');
     const source = valid ? path : '';
@@ -1026,7 +1026,7 @@
     dailyAudio.hidden = !source;
     dailyAudioOptions.hidden = !source;
     dailyAudioStatus.hidden = !!source;
-    if (!source) dailyAudioStatus.textContent = 'Narração Chirp 3 HD ainda não disponível para hoje.';
+    if (!source) dailyAudioStatus.textContent = 'Narração Kokoro ainda não disponível para hoje.';
   }
 
   function renderDailyOnly(content) {

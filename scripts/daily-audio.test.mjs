@@ -5,6 +5,7 @@ const item = {date:'2026-12-19',verse:'Versículo de exemplo.',reference:'Refer�
 test('narração inclui versículo, referência e comentário e usa voz pt-BR',()=>{
   const plan=audioPlan(item);
   assert.equal(plan.voice,VOICE);
+  assert.equal(VOICE,'pm_alex');
   assert.equal(plan.text,[item.verse,item.reference,item.content].join('\n\n'));
   assert.match(plan.filename,/^2026-12-19-[a-f0-9]{24}\.mp3$/);
   assert.equal(audioPlan(item).filename,plan.filename);

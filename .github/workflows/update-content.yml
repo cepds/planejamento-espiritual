@@ -36,10 +36,34 @@ jobs:
           node-version: 24
       - run: npm run check
       - run: npm run update-content
-      - name: Preparar narração diária Chirp 3 HD
+      - name: Verificar se Kokoro precisa gerar novos áudios
+        id: kokoro
         env:
           DAILY_TTS_ENABLED: ${{ vars.DAILY_TTS_ENABLED }}
-          DAILY_TTS_SERVICE_ACCOUNT: ${{ secrets.DAILY_TTS_SERVICE_ACCOUNT }}
+        run: |
+          needed=false
+          if [ "$DAILY_TTS_ENABLED" = true ]; then
+            needed=$(node scripts/generate-daily-audio.mjs --needs-synthesis)
+          fi
+          echo "needed=$needed" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-python@v5
+        if: steps.kokoro.outputs.needed == 'true'
+        with:
+          python-version: '3.11'
+        continue-on-error: true
+      - name: Instalar Kokoro TTS (CPU)
+        if: steps.kokoro.outputs.needed == 'true'
+        continue-on-error: true
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y espeak-ng ffmpeg
+          python3 -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.6.0
+          python3 -m pip install kokoro==0.9.4 soundfile
+      - name: Preparar narração diária Kokoro
+        env:
+          DAILY_TTS_ENABLED: ${{ vars.DAILY_TTS_ENABLED }}
+          OMP_NUM_THREADS: '2'
+          MKL_NUM_THREADS: '2'
         run: node scripts/generate-daily-audio.mjs
       - name: Salvar conteúdo atualizado
         run: |
