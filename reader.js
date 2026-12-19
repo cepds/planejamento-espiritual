@@ -1011,7 +1011,7 @@
     const item = selected && Array.isArray(content?.dailyAudio) &&
       content.dailyAudio.find(entry => entry.date === selected.date);
     const path = item?.path || '';
-    const valid = item?.voice === 'pm_alex' &&
+    const valid = item?.voice === 'pf_dora' &&
       /^audio\/daily\/\d{4}-\d{2}-\d{2}-[a-f0-9]{24}\.mp3$/.test(path) &&
       path.startsWith('audio/daily/' + selected?.date + '-');
     const source = valid ? path : '';

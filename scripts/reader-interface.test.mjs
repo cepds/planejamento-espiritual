@@ -51,7 +51,7 @@ test('agenda no canto permite eventos e mantém dados do formato anterior', () =
 });
 
 test('versões do cache acompanham CSS e JS da página', () => {
-  for (const file of ['reader.js?v=23', 'reader.css?v=32', 'public-events.js?v=11', 'event-programs.js?v=2']) {
+  for (const file of ['reader.js?v=24', 'reader.css?v=32', 'public-events.js?v=11', 'event-programs.js?v=2']) {
     assert.ok(html.includes(file));
     assert.ok(worker.includes(file));
   }
@@ -616,7 +616,7 @@ test('nova lateral premium preserva rotas e exibe o ícone aprovado', async () =
   const svg = await read('icons/planejamento-espiritual.svg');
   assert.match(svg, /<svg/);
   assert.match(svg, /Planejamento Espiritual/);
-  assert.match(worker, /v48-leitor-diario-kokoro/);
+  assert.match(worker, /v49-kokoro-dora/);
   assert.match(worker, /\/icons\/planejamento-espiritual-original\.png/);
 });
 
@@ -678,7 +678,7 @@ test('A Sentinela tem pré-carregamento semanal e vira na segunda sem depender d
   assert.match(reader,/renderWatchtowerOnly\(incoming\)/);
   assert.match(updater,/watchtowerNext = await getWatchtowerStudy\(followingMonday\)/);
   assert.match(updater,/watchtower, watchtowerNext, covers/);
-  assert.match(html,/reader\.js\?v=23/);
+  assert.match(html,/reader\.js\?v=24/);
 });
 
 test('Agenda compacta preserva acesso à agenda completa e aos eventos',()=>{
@@ -693,11 +693,11 @@ test('Texto Diário tem player Kokoro vinculado à data, sem credenciais no nave
   assert.match(html, /id="daily-audio-speed"/);
   assert.match(reader, /renderDailyAudio\(content, selected\)/);
   assert.match(reader, /entry.date === selected.date/);
-  assert.match(reader, /pm_alex/);
+  assert.match(reader, /pf_dora/);
   assert.doesNotMatch(reader, /DAILY_TTS_SERVICE_ACCOUNT|texttospeech.googleapis.com/);
   const workflow=await read('.github/workflows/update-content.yml');
   assert.match(workflow, /kokoro==0\.9\.4/);
   assert.match(workflow, /scripts\/generate-daily-audio\.mjs/);
   assert.doesNotMatch(workflow, /DAILY_TTS_SERVICE_ACCOUNT/);
-  assert.match(html, /Kokoro TTS · Português/);
+  assert.match(html, /Kokoro TTS · Dora · Português/);
 });

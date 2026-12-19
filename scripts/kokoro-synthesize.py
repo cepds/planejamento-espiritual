@@ -33,7 +33,7 @@ def main():
     logger.remove()
     request = json.load(sys.stdin)
     voice = request["voice"]
-    if voice != "pm_alex":
+    if voice != "pf_dora":
         raise ValueError("Unexpected voice")
     output = Path(request["outputDir"]).resolve()
     output.mkdir(parents=True, exist_ok=True)

@@ -4,7 +4,7 @@ import { mkdir, readFile, writeFile, readdir, unlink, stat } from 'node:fs/promi
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { join } from 'node:path';
 
-export const VOICE = 'pm_alex';
+export const VOICE = 'pf_dora';
 const LIMIT_BYTES = 5000;
 const filePattern = /^\d{4}-\d{2}-\d{2}-[a-f0-9]{24}\.mp3$/;
 const contentPath = fileURLToPath(new URL('../data/content.json', import.meta.url));
