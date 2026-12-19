@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths-ignore:
       - 'data/content.json'
+      - 'audio/daily/**'
   schedule:
     # Brasilia (UTC-3): atualização diária às 00:00, com novas tentativas
     # após a virada e pré-publicação do dia seguinte na noite anterior.
@@ -35,11 +36,16 @@ jobs:
           node-version: 24
       - run: npm run check
       - run: npm run update-content
+      - name: Preparar narração diária Chirp 3 HD
+        env:
+          DAILY_TTS_ENABLED: ${{ vars.DAILY_TTS_ENABLED }}
+          DAILY_TTS_SERVICE_ACCOUNT: ${{ secrets.DAILY_TTS_SERVICE_ACCOUNT }}
+        run: node scripts/generate-daily-audio.mjs
       - name: Salvar conteúdo atualizado
         run: |
           git config user.name "Planejamento Espiritual"
           git config user.email "actions@github.com"
-          git add data/content.json
+          git add -A data/content.json audio/daily
           if ! git diff --cached --quiet; then
             git commit -m "Atualiza texto diário e reunião"
             if ! git push; then

@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/planejamento-espiritual-original.png" type="image/png">
   <link rel="apple-touch-icon" href="icons/planejamento-espiritual-original.png">
-  <link rel="stylesheet" href="reader.css?v=31">
+  <link rel="stylesheet" href="reader.css?v=32">
 </head>
 <body>
 <div class="app">
@@ -140,6 +140,18 @@
           <h2 class="verse" id="daily-verse">Texto do dia</h2>
           <p class="reference" id="daily-reference"></p>
         </div>
+        <section class="daily-audio" aria-label="Leitor de áudio do Texto Diário">
+          <div class="daily-audio-heading">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v4h4l5 4V6l-5 4H3z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg>
+            <div><strong>Ouvir Texto Diário</strong><small>Google Cloud · Chirp 3 HD</small></div>
+          </div>
+          <audio id="daily-audio-player" controls preload="none" aria-label="Narração do texto e comentário de hoje" hidden></audio>
+          <div id="daily-audio-options" class="daily-audio-options" hidden>
+            <label for="daily-audio-speed">Velocidade</label>
+            <select id="daily-audio-speed"><option value="0.75">0,75×</option><option value="1" selected>1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option></select>
+          </div>
+          <p id="daily-audio-status" role="status">Narração ainda não disponível.</p>
+        </section>
         <div id="daily-content" class="prose"></div>
         <div class="source-line"><a class="inline-link" id="daily-original" hidden target="_blank" rel="noopener noreferrer">Ler na publicação original ↗</a></div>
       </article>
@@ -428,7 +440,7 @@
 <script src="/__/firebase/8.10.1/firebase-app.js" defer></script>
 <script src="/__/firebase/8.10.1/firebase-firestore.js" defer></script>
 <script src="/__/firebase/init.js" defer></script>
-<script src="reader.js?v=21" defer></script>
+<script src="reader.js?v=22" defer></script>
 <script src="event-programs.js?v=2" defer></script>
 <script src="public-events.js?v=11" defer></script>
 <script>

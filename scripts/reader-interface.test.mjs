@@ -51,7 +51,7 @@ test('agenda no canto permite eventos e mantém dados do formato anterior', () =
 });
 
 test('versões do cache acompanham CSS e JS da página', () => {
-  for (const file of ['reader.js?v=21', 'reader.css?v=31', 'public-events.js?v=11', 'event-programs.js?v=2']) {
+  for (const file of ['reader.js?v=22', 'reader.css?v=32', 'public-events.js?v=11', 'event-programs.js?v=2']) {
     assert.ok(html.includes(file));
     assert.ok(worker.includes(file));
   }
@@ -616,7 +616,7 @@ test('nova lateral premium preserva rotas e exibe o ícone aprovado', async () =
   const svg = await read('icons/planejamento-espiritual.svg');
   assert.match(svg, /<svg/);
   assert.match(svg, /Planejamento Espiritual/);
-  assert.match(worker, /v46-agenda-compacta/);
+  assert.match(worker, /v47-leitor-diario-chirp3/);
   assert.match(worker, /\/icons\/planejamento-espiritual-original\.png/);
 });
 
@@ -686,4 +686,15 @@ test('Agenda compacta preserva acesso à agenda completa e aos eventos',()=>{
   assert.match(css,/\.agenda-event-cover\{height:120px\}/);
   assert.match(html,/id="event-dashboard-open"/);
   assert.match(html,/id="agenda-events-list"/);
+});
+
+test('Texto Diário tem player Chirp 3 HD vinculado à data, sem credenciais no navegador', async()=>{
+  assert.match(html, /<audio id="daily-audio-player" controls preload="none"/);
+  assert.match(html, /id="daily-audio-speed"/);
+  assert.match(reader, /renderDailyAudio\(content, selected\)/);
+  assert.match(reader, /entry.date === selected.date/);
+  assert.match(reader, /pt-BR-Chirp3-HD-Charon/);
+  assert.doesNotMatch(reader, /DAILY_TTS_SERVICE_ACCOUNT|texttospeech.googleapis.com/);
+  const workflow=await read('.github/workflows/update-content.yml');
+  assert.match(workflow, /DAILY_TTS_SERVICE_ACCOUNT: \$\{\{ secrets.DAILY_TTS_SERVICE_ACCOUNT \}\}/);
 });

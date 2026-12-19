@@ -992,6 +992,43 @@
     setSource('#watchtower-original', study.url || '');
   }
 
+  const dailyAudio = document.querySelector('#daily-audio-player');
+  const dailyAudioSpeed = document.querySelector('#daily-audio-speed');
+  const dailyAudioStatus = document.querySelector('#daily-audio-status');
+  const dailyAudioOptions = document.querySelector('#daily-audio-options');
+  let activeDailyAudio = '';
+  dailyAudioSpeed.addEventListener('change', () => {
+    const speed = Number(dailyAudioSpeed.value);
+    if ([0.75, 1, 1.25, 1.5].includes(speed)) dailyAudio.playbackRate = speed;
+  });
+  dailyAudio.addEventListener('error', () => {
+    if (activeDailyAudio) {
+      dailyAudioStatus.hidden = false;
+      dailyAudioStatus.textContent = 'Áudio indisponível. Tente atualizar a página.';
+    }
+  });
+  function renderDailyAudio(content, selected) {
+    const item = selected && Array.isArray(content?.dailyAudio) &&
+      content.dailyAudio.find(entry => entry.date === selected.date);
+    const path = item?.path || '';
+    const valid = item?.voice === 'pt-BR-Chirp3-HD-Charon' &&
+      /^audio\/daily\/\d{4}-\d{2}-\d{2}-[a-f0-9]{24}\.mp3$/.test(path) &&
+      path.startsWith('audio/daily/' + selected?.date + '-');
+    const source = valid ? path : '';
+    if (source !== activeDailyAudio) {
+      dailyAudio.pause();
+      activeDailyAudio = source;
+      if (source) dailyAudio.src = source;
+      else dailyAudio.removeAttribute('src');
+      dailyAudio.load();
+      dailyAudio.playbackRate = Number(dailyAudioSpeed.value) || 1;
+    }
+    dailyAudio.hidden = !source;
+    dailyAudioOptions.hidden = !source;
+    dailyAudioStatus.hidden = !!source;
+    if (!source) dailyAudioStatus.textContent = 'Narração Chirp 3 HD ainda não disponível para hoje.';
+  }
+
   function renderDailyOnly(content) {
     const today = brazilDay();
     displayedBrazilDay = today;
@@ -1008,6 +1045,7 @@
     appendParagraphs('#daily-content', selected?.content ||
       'Abra o texto de hoje diretamente na Biblioteca Online da Torre de Vigia pelo link abaixo.');
     setSource('#daily-original', selected?.url || officialDailyLink(today));
+    renderDailyAudio(content, selected);
   }
 
   async function refreshDailyFromSite() {
