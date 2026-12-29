@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 
 const source = await readFile(new URL('../public-events.js', import.meta.url), 'utf8');
+const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 const programsSource = await readFile(new URL('../event-programs.js', import.meta.url), 'utf8');
 
 function dateInBrasilia() {
@@ -38,7 +39,7 @@ function runWithDocs(documents, useOfficial = false) {
   const get=id=>{if(!elements.has(id))elements.set(id,new Element());return elements.get(id)};
   const document={
     getElementById:get,
-    querySelector:selector=>selector==='.event-widget'?get('event-widget'):get(selector),
+    querySelector:selector=>get(selector),
     createElement:()=>new Element(),
     addEventListener(){}
   };
@@ -78,11 +79,13 @@ test('Agenda exibe apenas cards ilustrados com os eventos reais e suas datas',()
   assert.equal(get('agenda-events-list').children.length,2);
   assert.equal(get('agenda-events-list').children[0].children[1].children.at(-1).textContent,'Faltam 5 dias');
   assert.equal(get('agenda-events-list').children[0].children[2].children.length,3);
-  assert.equal(get('event-list').children.length,3,'o histórico cadastrado permanece visível no quadro compacto');
-  get('event-dashboard-open').listeners.click();
-  assert.equal(get('event-dashboard').open,true);
-  get('event-dashboard-close').listeners.click();
-  assert.equal(get('event-dashboard').open,false);
+  assert.equal(get('event-list').children.length,3,'o histórico cadastrado permanece disponível na página Eventos');
+  assert.match(html, /id="event-dashboard-open"[^>]*href="#events"/);
+  assert.match(html, /data-reader-page="events"/);
+  get('event-next').listeners.click();
+  assert.equal(get('event-details-dialog').open,true);
+  get('event-details-close').listeners.click();
+  assert.equal(get('event-details-dialog').open,false);
 });
 
 test('Agenda sem eventos mostra estado vazio sem gráficos',()=>{
@@ -92,9 +95,9 @@ test('Agenda sem eventos mostra estado vazio sem gráficos',()=>{
   assert.equal(get('agenda-events-empty').hidden,false);
 });
 
-test('Agenda mantém cadastro no Firestore e botão de inclusão em ambos os painéis',()=>{
+test('Agenda mantém cadastro no Firestore e botão de inclusão na página Eventos',()=>{
   const {get}=runWithDocs([]);
-  assert.equal(get('event-open').disabled,false);
+  assert.doesNotMatch(html, /id="event-open"/);
   assert.equal(get('agenda-add').disabled,false);
   get('agenda-add').listeners.click();
   assert.equal(get('event-dialog').open,true);
