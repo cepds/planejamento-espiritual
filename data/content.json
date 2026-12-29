@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-29T03:39:05.420Z",
+  "updatedAt": "2026-12-29T10:45:59.400Z",
   "timezone": "America/Sao_Paulo",
   "updateRules": {
     "daily": "00:00 de Brasília, com leituras antecipadas",
@@ -1552,7 +1552,7 @@
       "videoImageUrl": null
     }
   ],
-  "previousUpdatedAt": "2026-12-28T16:25:29.982Z",
+  "previousUpdatedAt": "2026-12-29T03:39:05.420Z",
   "errors": [
     "A Sentinela não atualizado: Estudo de A Sentinela da semana de 2026-12-28 não encontrado no JW.org."
   ],
