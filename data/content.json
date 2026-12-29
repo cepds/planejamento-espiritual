@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-29T14:04:00.521Z",
+  "updatedAt": "2026-12-29T14:11:01.501Z",
   "timezone": "America/Sao_Paulo",
   "updateRules": {
     "daily": "00:00 de Brasília, com leituras antecipadas",
@@ -1551,7 +1551,45 @@
       "videoImageUrl": null
     }
   ],
-  "previousUpdatedAt": "2026-12-29T11:28:20.613Z",
+  "meetingExceptions": [
+    {
+      "status": "special-event",
+      "eventType": "memorial",
+      "kind": "midweek",
+      "weekOf": "2027-03-22",
+      "eventDate": "2027-03-22",
+      "title": "Celebração da morte de Jesus",
+      "url": "https://www.jw.org/pt/testemunhas-de-jeova/celebracao/",
+      "heroImageUrl": "https://cms-imgp.jw-cdn.org/img/p/500900026/univ/art/500900026_univ_cnt_1_xl.jpg",
+      "message": "Nesta semana, a Celebração substitui a reunião Vida e Ministério.",
+      "readingUrl": "https://www.jw.org/pt/biblioteca/jw-apostila-do-mes/marco-abril-2027-mwb/Programa%C3%A7%C3%A3o-de-leitura-da-B%C3%ADblia-para-a-Celebra%C3%A7%C3%A3o-de-2027/"
+    },
+    {
+      "status": "special-event",
+      "eventType": "memorial",
+      "kind": "watchtower",
+      "weekOf": "2028-04-03",
+      "eventDate": "2028-04-09",
+      "title": "Celebração da morte de Jesus",
+      "url": "https://www.jw.org/pt/testemunhas-de-jeova/celebracao/",
+      "heroImageUrl": "https://cms-imgp.jw-cdn.org/img/p/500900026/univ/art/500900026_univ_cnt_1_xl.jpg",
+      "message": "Nesta semana, a Celebração substitui a reunião de fim de semana, incluindo o estudo de A Sentinela.",
+      "readingUrl": null
+    },
+    {
+      "status": "special-event",
+      "eventType": "memorial",
+      "kind": "midweek",
+      "weekOf": "2029-03-26",
+      "eventDate": "2029-03-29",
+      "title": "Celebração da morte de Jesus",
+      "url": "https://www.jw.org/pt/testemunhas-de-jeova/celebracao/",
+      "heroImageUrl": "https://cms-imgp.jw-cdn.org/img/p/500900026/univ/art/500900026_univ_cnt_1_xl.jpg",
+      "message": "Nesta semana, a Celebração substitui a reunião Vida e Ministério.",
+      "readingUrl": null
+    }
+  ],
+  "previousUpdatedAt": "2026-12-29T14:04:00.521Z",
   "errors": [],
   "updateHealth": {
     "expected": {
