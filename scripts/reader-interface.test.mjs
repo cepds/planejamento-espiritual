@@ -51,7 +51,7 @@ test('agenda no canto permite eventos e mantém dados do formato anterior', () =
 });
 
 test('versões do cache acompanham CSS e JS da página', () => {
-  for (const file of ['reader.js?v=38', 'reader.css?v=51', 'public-events.js?v=13', 'event-programs.js?v=2']) {
+  for (const file of ['reader.js?v=39', 'reader.css?v=52', 'public-events.js?v=13', 'event-programs.js?v=2']) {
     assert.ok(html.includes(file));
     assert.ok(worker.includes(file));
   }
@@ -397,21 +397,24 @@ test('Texto Diário tem leitura editorial refinada sem perder texto, data e font
 test('Adoração em família preserva o visual e apresenta estudo escrito com fonte oficial', () => {
   const family = html.slice(html.indexOf('data-reader-page="family"'),
     html.indexOf('data-reader-page="emergencies"'));
-  assert.match(family, /class="reading family-feature-reading"/);
-  assert.match(family, /class="reading-cover family-feature-cover"/);
+  assert.match(family, /class="reading study-reading family-editorial-reading"/);
+  assert.match(family, /class="study-document study-document--watchtower family-editorial-document"/);
   for (const id of ['family-cover','family-topic','family-title','family-date','family-prompt',
     'family-reading','family-original','family-library','family-category-filter',
     'family-plan-list','family-plan-reset','family-written-study']) {
     assert.match(family, new RegExp('id="' + id + '"'));
   }
-  assert.match(family, /class="family-source-only"/);
+  assert.match(family, /class="source-line"/);
   assert.match(family, /id="family-library" class="family-library" hidden/);
-  assert.match(family, /class="family-original-link"/);
+  assert.match(family, /class="inline-link family-original-link"/);
   assert.match(family, /Consultar fonte oficial no JW.org/);
-  assert.match(reader, /function makeFamilyStudyBody\(study\)/);
+  assert.match(reader, /function makeFamilyStudyBody\(study, scope/);
   assert.match(reader, /written\.append\(makeFamilyStudyBody\(study\)\)/);
   assert.match(reader, /Array\.isArray\(study\.studyText\)/);
   assert.match(reader, /Ler estudo completo/);
+  assert.match(reader, /planejamento-espiritual-family-comment-v1:/);
+  assert.match(reader, /study-paragraph-index/);
+  assert.match(reader, /study-question-number/);
   for (const removed of ['family-pdf-frame','family-official-pdf',
     'family-reader-input','family-reader-content','family-publication-status']) {
     assert.doesNotMatch(family, new RegExp('id="' + removed + '"'), removed);
@@ -606,7 +609,7 @@ test('nova lateral premium preserva rotas e exibe o ícone aprovado', async () =
   const svg = await read('icons/planejamento-espiritual.svg');
   assert.match(svg, /<svg/);
   assert.match(svg, /Planejamento Espiritual/);
-  assert.match(worker, /v70-family-written/);
+  assert.match(worker, /v71-family-editorial/);
   assert.match(worker, /\/icons\/pe-cobre\.png/);
 });
 
@@ -668,7 +671,7 @@ test('A Sentinela tem pré-carregamento semanal e vira na segunda sem depender d
   assert.match(reader,/renderWatchtowerOnly\(incoming\)/);
   assert.match(updater,/watchtowerNext = await getWatchtowerStudy\(followingMonday\)/);
   assert.match(updater,/watchtower, watchtowerNext, covers/);
-  assert.match(html,/reader\.js\?v=38/);
+  assert.match(html,/reader\.js\?v=39/);
 });
 
 test('próximo evento permanece em Hoje e agenda completa na nova aba',()=>{const today=html.slice(html.indexOf('data-reader-page="today"'),html.indexOf('data-reader-page="meetings"'));assert.match(today,/id="event-next"/);assert.match(today,/href="#events"/);assert.match(html,/id="agenda-events-list"/);assert.match(html,/id="event-list"/);assert.match(events,/renderDashboard\(upcomingEvents\(ordered\)\)/);});

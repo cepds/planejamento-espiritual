@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/pe-cobre.png" type="image/png">
   <link rel="apple-touch-icon" href="icons/pe-cobre.png">
-  <link rel="stylesheet" href="reader.css?v=51">
+  <link rel="stylesheet" href="reader.css?v=52">
 </head>
 <body>
 <div class="app">
@@ -178,13 +178,21 @@
 
     <section class="page" data-reader-page="family" aria-label="Adoração em família" hidden>
       
-      <article class="reading family-feature-reading">
-        <div class="reading-heading family-feature-heading"><span class="kicker" id="family-topic">Tema da semana</span><h2 id="family-title">Carregando…</h2><p id="family-date"></p></div>
-        <div class="reading-cover family-feature-cover"><img id="family-cover" hidden alt="Imagem da publicação da semana"><div class="family-feature-intro"><p id="family-prompt"></p><p id="family-reading-wrap"><strong>Leitura bíblica:</strong> <span id="family-reading"></span></p></div></div>
-        <section id="family-written-study" class="family-written-study" aria-label="Estudo escrito" hidden></section>
-        <div class="family-source-only">
-          <a id="family-original" class="family-original-link" target="_blank" rel="noopener noreferrer" hidden>Consultar fonte oficial no JW.org ↗</a>
+      <article class="reading study-reading family-editorial-reading">
+        <header class="study-heading">
+          <div class="study-date-band"><span class="study-date-band-label">Adoração em família · Estudo semanal</span><span id="family-date" class="study-date-band-date"></span></div>
+          <div class="study-heading-inner">
+            <span id="family-topic" class="study-edition">Tema da semana</span>
+            <h2 id="family-title">Carregando…</h2>
+            <p id="family-reading-wrap" class="study-scripture-theme"><strong>Leitura bíblica:</strong> <span id="family-reading"></span></p>
+            <aside class="study-goal"><strong>Objetivo</strong><p id="family-prompt"></p></aside>
+          </div>
+        </header>
+        <div class="study-document study-document--watchtower family-editorial-document">
+          <figure class="study-inline-figure study-intro-figure family-study-hero" id="family-hero" hidden><img id="family-cover" hidden alt="Imagem da publicação da semana"></figure>
+          <section id="family-written-study" class="family-written-study" aria-label="Estudo escrito" hidden></section>
         </div>
+        <div class="source-line"><a id="family-original" class="inline-link family-original-link" target="_blank" rel="noopener noreferrer" hidden>Consultar fonte oficial no JW.org ↗</a></div>
       </article>
       <details id="family-library" class="family-library" hidden>
         <summary class="family-library-toggle">
@@ -408,7 +416,7 @@
 <script src="/__/firebase/8.10.1/firebase-app.js" defer></script>
 <script src="/__/firebase/8.10.1/firebase-firestore.js" defer></script>
 <script src="/__/firebase/init.js" defer></script>
-<script src="reader.js?v=38" defer></script>
+<script src="reader.js?v=39" defer></script>
 <script src="event-programs.js?v=2" defer></script>
 <script src="public-events.js?v=13" defer></script>
 <script>

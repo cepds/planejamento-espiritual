@@ -3729,3 +3729,73 @@ body .app .main .page[data-reader-page="today"] .today-feature-card:is(:hover,:f
 @media print{[data-reader-page="family"] .family-written-study{padding:12px 0}}
 
 [data-reader-page="family"] .family-plan-item{flex-wrap:wrap}
+
+/* Adoração em família — composição editorial da Sentinela. */
+[data-reader-page="family"] .family-editorial-reading{overflow:hidden}
+[data-reader-page="family"] .family-editorial-reading .study-heading h2{color:#b1c6d1}
+[data-reader-page="family"] .family-study-hero img:not([hidden]){display:block;width:100%;max-height:530px;object-fit:contain;border-radius:10px}
+[data-reader-page="family"] .family-study-hero[hidden]{display:none}
+[data-reader-page="family"] .family-written-study{padding:0;border:0}
+[data-reader-page="family"] .family-study-body{display:block;max-width:none}
+[data-reader-page="family"] .family-study-body .study-numbered-paragraph{font:inherit;line-height:1.95;margin:0 0 21px}
+[data-reader-page="family"] .family-study-body .study-question-text{margin:0}
+[data-reader-page="family"] .family-study-body .study-comment-box{margin:0 0 25px}
+[data-reader-page="family"] .family-study-body .study-comment-input{width:100%;box-sizing:border-box}
+[data-reader-page="family"] .family-plan-preview .family-study-body{font-size:1.045rem;line-height:1.95}
+/* A Sentinela: perguntas, seções e numeração */
+:is(#family-written-study,.family-plan-preview) .study-question {
+  align-items:flex-start;
+  gap:14px;
+  margin:32px 0 12px;
+  padding:clamp(16px,2vw,23px);
+  background:#213e49;
+  border:1px solid #365965;
+  border-radius:15px;
+}
+:is(#family-written-study,.family-plan-preview) .study-question-number,
+:is(#family-written-study,.family-plan-preview) .study-paragraph-index {
+  display:inline-grid;
+  place-items:center;
+  font:700 .9rem/1 var(--ui);
+  font-variant-numeric:tabular-nums;
+  min-width:1.9rem;
+  min-height:1.9rem;
+  border-radius:9px;
+  background:#294956;
+  color:#ffb881;
+}
+:is(#family-written-study,.family-plan-preview) .study-question-number {
+  flex:0 0 auto;
+  white-space:nowrap;
+  padding:0 9px;
+  background:#ffb27e;
+  color:#182d36;
+}
+:is(#family-written-study,.family-plan-preview) .study-question-text {
+  margin:0;
+  font:600 clamp(1.04rem,1.4vw,1.16rem)/1.58 var(--ui);
+  color:#f6f6f2;
+  text-wrap:pretty;
+}
+:is(#family-written-study,.family-plan-preview) .study-paragraph-index {margin-right:10px;vertical-align:.08em}
+:is(#family-written-study,.family-plan-preview) .study-section-title {
+  padding:20px 22px;
+  margin:42px 0 20px;
+  border:1px solid #34515c;
+  border-left:4px solid var(--copper);
+  border-radius:13px;
+  background:#102630;
+  color:#f5f2ed;
+  font:600 clamp(1.2rem,2vw,1.55rem)/1.35 var(--book);
+  text-wrap:balance;
+  letter-spacing:0;
+}
+:is(#family-written-study,.family-plan-preview) .study-question + .study-comment-box {margin-top:0}
+:is(#family-written-study,.family-plan-preview) .study-comment-box:focus-within {border-color:var(--copper)}
+@media(max-width:520px) {
+  :is(#family-written-study,.family-plan-preview) .study-question {flex-direction:column;gap:9px}
+  :is(#family-written-study,.family-plan-preview) .study-section-title {padding:16px}
+}
+
+
+@media print{[data-reader-page="family"] .study-comment-box{display:none}}

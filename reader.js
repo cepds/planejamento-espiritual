@@ -923,44 +923,52 @@
   }
 
 
-  function makeFamilyStudyBody(study) {
-    const body = document.createElement('div');
-    body.className = 'family-study-body';
-    const addSection = (heading, paragraphs) => {
-      const values = paragraphs.filter(Boolean);
-      if (!values.length) return;
-      const section = document.createElement('section');
-      const title = document.createElement('h3');
-      title.textContent = heading;
-      section.append(title);
-      for (const value of values) {
-        const p = document.createElement('p');
-        p.textContent = value;
-        section.append(p);
-      }
-      body.append(section);
+  // Notas privadas: a chave acompanha o estudo quando a data é trocada.
+  function makeFamilyStudyBody(study, scope = 'current') {
+    const body = studyEl('div', 'family-study-body');
+    const studyId = String(study.sequence || study.title || 'estudo');
+    const comment = (part, index) => {
+      const key = 'planejamento-espiritual-family-comment-v1:' + studyId + ':' + part + ':' + index;
+      const id = 'family-comment-' + scope + '-' + studyId + '-' + part + '-' + index;
+      const block = createProgramComment(key, id);
+      const field = block.querySelector('textarea');
+      field.addEventListener('focus', () => {
+        try { field.value = localStorage.getItem(key) || ''; } catch {}
+        resizeWatchtowerComment(field);
+      });
+      return block;
     };
-    addSection('Entenda o relato e aplique à vida', Array.isArray(study.studyText) ? study.studyText : []);
-    addSection('O que imitar', [study.doThis]);
-    addSection('O que evitar', [study.avoidThis]);
-    if (Array.isArray(study.questions) && study.questions.length) {
-      const section = document.createElement('section');
-      const title = document.createElement('h3');
-      title.textContent = 'Conversem sobre o estudo';
-      const list = document.createElement('ol');
-      for (const question of study.questions) {
-        const li = document.createElement('li');
-        li.textContent = question;
-        list.append(li);
-      }
-      section.append(title, list);
-      body.append(section);
+    const addTitle = title => body.append(studyEl('h3', 'study-section-title', title));
+    const numbered = (text, index) => {
+      const p = studyEl('p', 'study-numbered-paragraph');
+      p.append(studyEl('span', 'study-paragraph-index', String(index)), document.createTextNode(text));
+      body.append(p);
+    };
+    const paragraphs = Array.isArray(study.studyText) ? study.studyText : [];
+    if (paragraphs.length) addTitle('Estudo e reflexão');
+    for (const [i, value] of paragraphs.entries()) {
+      if (i === 1) addTitle('Aplicação na vida e na família');
+      numbered(value, i + 1);
+      body.append(comment('paragraph', i + 1));
     }
-    addSection('Desafio da semana', [study.action]);
-    const note = document.createElement('p');
-    note.className = 'family-study-note';
-    note.textContent = 'Roteiro autoral de estudo, não é uma transcrição nem publicação oficial. Confiram os textos bíblicos e a fonte indicada.';
-    body.append(note);
+    addTitle('Como colocar em prática');
+    if (study.doThis) numbered('O que imitar: ' + study.doThis, paragraphs.length + 1);
+    if (study.avoidThis) numbered('O que evitar: ' + study.avoidThis, paragraphs.length + 2);
+    if (Array.isArray(study.questions) && study.questions.length) {
+      addTitle('Como você responderia?');
+      for (const [i, question] of study.questions.entries()) {
+        const card = studyEl('div', 'study-question');
+        card.append(studyEl('span', 'study-question-number', String(i + 1)),
+          studyEl('p', 'study-question-text', question));
+        body.append(card, comment('question', i + 1));
+      }
+    }
+    if (study.action) {
+      addTitle('Desafio da semana');
+      body.append(studyEl('p', 'study-emphasis', study.action));
+    }
+    body.append(studyEl('p', 'study-footnote family-study-note',
+      'Estudo autoral baseado nas referências indicadas, não é publicação oficial. Seus comentários ficam salvos somente neste navegador.'));
     return body;
   }
 
@@ -976,6 +984,7 @@
       setText('#family-reading', '');
       setVisible('#family-reading-wrap', false);
       setCover('#family-cover', null, '');
+      setVisible('#family-hero', false);
       setSource('#family-original', null);
       return;
     }
@@ -987,6 +996,7 @@
     setText('#family-reading', study.reading);
     setVisible('#family-reading-wrap', Boolean(study.reading));
     setCover('#family-cover', study.publicationImageUrl, 'Imagem da publicação do estudo selecionado');
+    setVisible('#family-hero', Boolean(officialUrl(study.publicationImageUrl)));
     setSource('#family-original', study.articleUrl);
   }
 
@@ -1054,7 +1064,7 @@
         if (!preview.open || preview.children.length > 1) return;
         const reading = document.createElement('p');
         reading.textContent = 'Leitura bíblica: ' + (item.reading || '');
-        preview.append(reading, makeFamilyStudyBody(item));
+        preview.append(reading, makeFamilyStudyBody(item, 'library-' + date));
       });
       row.append(info, actions, preview);
       list.append(row);
