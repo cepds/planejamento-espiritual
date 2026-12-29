@@ -51,7 +51,7 @@ test('agenda no canto permite eventos e mantém dados do formato anterior', () =
 });
 
 test('versões do cache acompanham CSS e JS da página', () => {
-  for (const file of ['reader.js?v=27', 'reader.css?v=33', 'public-events.js?v=11', 'event-programs.js?v=2']) {
+  for (const file of ['reader.js?v=28', 'reader.css?v=34', 'public-events.js?v=11', 'event-programs.js?v=2']) {
     assert.ok(html.includes(file));
     assert.ok(worker.includes(file));
   }
@@ -616,7 +616,7 @@ test('nova lateral premium preserva rotas e exibe o ícone aprovado', async () =
   const svg = await read('icons/planejamento-espiritual.svg');
   assert.match(svg, /<svg/);
   assert.match(svg, /Planejamento Espiritual/);
-  assert.match(worker, /v52-paisagem-hoje/);
+  assert.match(worker, /v53-restaura-visual/);
   assert.match(worker, /\/icons\/planejamento-espiritual-original\.png/);
 });
 
@@ -678,7 +678,7 @@ test('A Sentinela tem pré-carregamento semanal e vira na segunda sem depender d
   assert.match(reader,/renderWatchtowerOnly\(incoming\)/);
   assert.match(updater,/watchtowerNext = await getWatchtowerStudy\(followingMonday\)/);
   assert.match(updater,/watchtower, watchtowerNext, covers/);
-  assert.match(html,/reader\.js\?v=27/);
+  assert.match(html,/reader\.js\?v=28/);
 });
 
 test('Agenda compacta preserva acesso à agenda completa e aos eventos',()=>{
@@ -717,28 +717,4 @@ test('semana da Celebração mostra evento especial sem confundir com falha de c
   assert.match(reader,/renderSpecialMeeting\('watchtower', study\)/);
   assert.match(reader,/renderSpecialMeeting\('midweek', special\)/);
   assert.match(updater,/meetingExceptions: meetingExceptions\(\)/);
-});
-
-test('paisagem apenas em Hoje, saudação local e cards sólidos', async()=>{
-  assert.match(html,/id="today-greeting"/);
-  assert.match(reader,/classList.toggle\('today-landscape', page === 'today'\)/);
-  assert.match(css,/body.today-landscape::before\{/);
-  assert.match(css,/background-image:url\("images\/mountain-night.webp"\)/);
-  assert.match(css,/body.today-landscape \[data-reader-page="today"\] .today-feature-card--publication\{\s*background:#1d242d/);
-  assert.match(worker,/mountain-day\.webp/);
-  assert.match(worker,/mountain-night\.webp/);
-  const vm=await import('node:vm');
-  const fn=reader.slice(reader.indexOf('  function todayAtmosphere('),reader.indexOf('  function updateTodayAtmosphere('));
-  const context=vm.createContext({});
-  vm.runInContext(fn,context);
-  for(const [time,greeting,scene] of [
-    ['2026-12-29T08:59:59Z','Boa noite!','night'],
-    ['2026-12-29T09:00:00Z','Bom dia!','day'],
-    ['2026-12-29T15:00:00Z','Boa tarde!','day'],
-    ['2026-12-29T21:00:00Z','Boa noite!','night']
-  ]){
-    const result=context.todayAtmosphere(new Date(time));
-    assert.equal(result.greeting,greeting);
-    assert.equal(result.scene,scene);
-  }
 });
