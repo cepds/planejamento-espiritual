@@ -991,8 +991,43 @@
     return current.toISOString().slice(0,10);
   }
 
+  function specialMeetingForWeek(content, week, kind) {
+    const entries = Array.isArray(content?.meetingExceptions) ? content.meetingExceptions : [];
+    return entries.find(item => item?.status === 'special-event' && item.eventType === 'memorial' &&
+      item.weekOf === week && item.kind === kind && /^\d{4}-\d{2}-\d{2}$/.test(item.eventDate) &&
+      watchtowerWeek(item.eventDate) === week && officialUrl(item.url) && item.title && item.message) || null;
+  }
+
+  function renderSpecialMeeting(kind, event) {
+    const isWatchtower = kind === 'watchtower';
+    const panel = isWatchtower ? '#weekend' : '#midweek';
+    const container = document.querySelector('#' + kind + '-content');
+    container.replaceChildren();
+    const illustration = officialUrl(event.heroImageUrl);
+    if (illustration) {
+      const figure = studyIllustration([illustration], 0, event.title, 'Ilustração da Celebração');
+      figure.classList.add('study-intro-figure');
+      container.append(figure);
+    }
+    container.append(studyEl('p', 'study-empty', event.message));
+    container.append(studyEl('p', 'study-empty', asDate(event.eventDate) + ' · Após o pôr do sol. Confirme o horário e o local com a congregação.'));
+    const reading = officialUrl(event.readingUrl);
+    if (reading) {
+      const link = studyEl('a', 'inline-link', 'Programação especial de leitura da Bíblia ↗');
+      link.href = reading; link.target = '_blank'; link.rel = 'noopener noreferrer';
+      container.append(link);
+    }
+    setText(panel + ' .study-date-band-label', 'Evento especial · Celebração');
+    setText(panel + ' .study-edition', 'Celebração da morte de Jesus');
+    setText('#' + kind + '-original', 'Consultar informações oficiais da Celebração ↗');
+    setSource('#' + kind + '-original', event.url);
+    renderStudyGallery(kind, {}, event.title);
+  }
+
   function watchtowerForToday(content) {
     const week = watchtowerWeek(brazilDay());
+    const special = specialMeetingForWeek(content, week, 'watchtower');
+    if (special) return special;
     const options = [content?.watchtower, content?.watchtowerNext];
     return options.find(item => item?.weekOf === week &&
       item.title && item.theme && item.objective && item.content) || null;
@@ -1013,6 +1048,12 @@
     displayedWatchtowerWeek = expectedWeek;
     renderedWatchtower = JSON.stringify(selected);
     const study = selected || {};
+    const special = study.status === 'special-event';
+    setText('[href="#meetings-weekend"] .today-feature-eyebrow', special ? 'Evento especial' : 'A Sentinela');
+    setText('#weekend .study-date-band-label', 'A Sentinela · Edição de estudo');
+    setText('#weekend .study-edition', 'Estudo de A Sentinela');
+    setText('#watchtower-original', 'Abrir estudo oficial ↗');
+    setVisible('#watchtower-comment-status', !special);
     setText('#today-watchtower-title', studyTitle(study.title) ||
       'A Sentinela desta semana ainda não está disponível');
     setText('#today-watchtower-date', 'Semana de ' + asDate(displayedWatchtowerWeek));
@@ -1023,6 +1064,10 @@
     setText('#watchtower-theme', study.theme || '');
     setText('#watchtower-objective', study.objective || '');
     setVisible('#watchtower-goal', Boolean(study.objective));
+    if (special) {
+      renderSpecialMeeting('watchtower', study);
+      return;
+    }
     renderWatchtowerReading(study);
     renderStudyGallery('watchtower', study, 'Estudo de A Sentinela');
     requestAnimationFrame(resizeVisibleWatchtowerComments);
@@ -1100,7 +1145,8 @@
       renderDailyOnly(incoming);
       renderWatchtowerOnly(incoming);
       if (midweekNeedsRefresh || displayedMidweekWeek !== midweekTarget(brazilDay()) ||
-          JSON.stringify(incoming.midweekStudy) !== JSON.stringify(previous?.midweekStudy)) renderMidweekOnly(incoming);
+          JSON.stringify(incoming.midweekStudy) !== JSON.stringify(previous?.midweekStudy) ||
+          JSON.stringify(incoming.meetingExceptions) !== JSON.stringify(previous?.meetingExceptions)) renderMidweekOnly(incoming);
       if (displayedFamilyWeek !== familyTarget(brazilDay())) renderFamilyOnly(incoming);
       setText('#content-updated', incoming.updatedAt
         ? 'Conteúdo atualizado: ' + new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' }).format(new Date(incoming.updatedAt))
@@ -1139,15 +1185,25 @@
     displayedMidweekWeek = expected;
     const valid = content.meeting?.weekOf === expected && content.midweekStudy?.weekOf === expected &&
       content.midweekStudy.content && content.meeting.reading;
-    midweekNeedsRefresh = !valid;
-    const meeting = valid ? content.meeting : {};
-    const midweek = valid ? content.midweekStudy : {};
+    const special = specialMeetingForWeek(content, expected, 'midweek');
+    midweekNeedsRefresh = !valid && !special;
+    const meeting = special || (valid ? content.meeting : {});
+    const midweek = special || (valid ? content.midweekStudy : {});
+    setText('[href="#meetings-midweek"] .today-feature-eyebrow', special ? 'Evento especial' : 'Meio de semana');
+    setText('#midweek .study-date-band-label', 'Nossa Vida e Ministério Cristão');
+    setText('#midweek .study-edition', 'Reunião de meio de semana');
+    setText('#midweek .study-heading-description', special ? 'Programação especial' : 'Programa da semana');
+    setText('#midweek-original', 'Abrir programação oficial ↗');
     setText('#today-midweek-title', meeting.treasure || midweek.title || meeting.reading || 'Programação da semana ainda indisponível.');
-    setText('#today-midweek-reading', meeting.reading || midweek.title || '');
+    setText('#today-midweek-reading', special ? asDate(special.eventDate) + ' · Após o pôr do sol' : meeting.reading || midweek.title || '');
     setText('#today-midweek-date', 'Semana de ' + asDate(expected));
     setCover('#today-midweek-cover', studyImage(midweek), 'Ilustração do tema da reunião de meio de semana');
     setText('#midweek-title', midweek.title || meeting.reading || 'Programação da semana ainda indisponível.');
     setText('#midweek-date', weekRangeLabel(expected));
+    if (special) {
+      renderSpecialMeeting('midweek', special);
+      return;
+    }
     renderMidweekReading(midweek);
     renderStudyGallery('midweek', midweek, 'Reunião de meio de semana');
     setSource('#midweek-original', midweek.url || officialMeetingLink(expected));

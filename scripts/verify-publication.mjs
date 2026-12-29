@@ -1,5 +1,6 @@
 import { readFile, appendFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
+import { specialMeetingFor, matchesSpecialMeeting } from './meeting-calendar.mjs';
 
 const dayKey = date => date.toISOString().slice(0,10);
 function shift(date, days) {
@@ -25,11 +26,22 @@ export function verifyHealth(content,now=new Date()) {
   const daily=[content.daily,...(Array.isArray(content.dailyReadings)?content.dailyReadings:[])];
   const studies=[content.watchtower,content.watchtowerNext];
   const family=[content.familyWorship,...(Array.isArray(content.familySchedule)?content.familySchedule:[])];
+  const special=(week,kind,items,all=false)=>{
+    const planned=specialMeetingFor(week,kind);
+    if(!planned)return null;
+    const calendar=Array.isArray(content.meetingExceptions)?content.meetingExceptions:[];
+    const registered=calendar.some(v=>matchesSpecialMeeting(v,planned));
+    const valid=all?items.every(v=>matchesSpecialMeeting(v,planned)):items.some(v=>matchesSpecialMeeting(v,planned));
+    return registered&&valid;
+  };
+  const midweekSpecial=special(expected.midweek,'midweek',[content.meeting,content.midweekStudy],true);
+  const currentSpecial=special(expected.watchtower,'watchtower',studies);
+  const nextSpecial=special(expected.watchtowerNext,'watchtower',studies);
   const checks=[
     ['Texto Diário',expected.daily,daily.some(v=>dailyValid(v,expected.daily))],
-    ['Meio de semana',expected.midweek,Boolean(content.meeting?.weekOf===expected.midweek&&content.meeting.reading&&content.midweekStudy?.weekOf===expected.midweek&&content.midweekStudy.content)],
-    ['A Sentinela atual',expected.watchtower,studies.some(v=>studyValid(v,expected.watchtower))],
-    ['A Sentinela antecipada',expected.watchtowerNext,studies.some(v=>studyValid(v,expected.watchtowerNext))],
+    ['Meio de semana',expected.midweek,midweekSpecial ?? Boolean(content.meeting?.weekOf===expected.midweek&&content.meeting.reading&&content.midweekStudy?.weekOf===expected.midweek&&content.midweekStudy.content),midweekSpecial===true?'EVENTO ESPECIAL':null],
+    ['A Sentinela atual',expected.watchtower,currentSpecial ?? studies.some(v=>studyValid(v,expected.watchtower)),currentSpecial===true?'EVENTO ESPECIAL':null],
+    ['A Sentinela antecipada',expected.watchtowerNext,nextSpecial ?? studies.some(v=>studyValid(v,expected.watchtowerNext)),nextSpecial===true?'EVENTO ESPECIAL':null],
     ['Adoração em família',expected.family,family.some(v=>v?.weekOf===expected.family&&v.title)]
   ];
   return {checks,errors:checks.filter(([, ,ok])=>!ok).map(([label,date])=>label+': data esperada '+date+' indisponível')};
@@ -53,7 +65,7 @@ async function verify() {
   if(!remote)throw Error('Publicação não confirmada: '+lastError?.message);
   const result=verifyHealth(remote);
   const summary=['## Validação pós-publicação','| Conteúdo | Data esperada | Resultado |','|---|---|---|',
-    ...result.checks.map(([label,date,ok])=>'| '+label+' | '+date+' | '+(ok?'OK':'FALHA')+' |')].join('\n');
+    ...result.checks.map(([label,date,ok,status])=>'| '+label+' | '+date+' | '+(ok?(status||'OK'):'FALHA')+' |')].join('\n');
   console.log(summary);
   if(process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY,summary+'\n');
   for(const error of result.errors)console.error('::error::'+error);

@@ -3,6 +3,7 @@ import { inflateRawSync } from 'node:zlib';
 import { familyExpansion } from './family-expansion.mjs';
 import { loadCongregationStudy } from './congregation-study.mjs';
 import { extractLifeVideoDiscussions } from './midweek-videos.mjs';
+import { meetingExceptions, specialMeetingFor, matchesSpecialMeeting } from './meeting-calendar.mjs';
 
 const contentFile = new URL('../data/content.json', import.meta.url);
 const months = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
@@ -483,6 +484,8 @@ async function publicationContentImages(media, track) {
 
 async function getMeeting(date) {
   const monday = mondayOf(date);
+  const special = specialMeetingFor(monday.toISOString().slice(0,10),'midweek');
+  if (special) return {meeting:special,midweekStudy:special};
   const startMonth = monday.getUTCMonth();
   const issueMonth = startMonth % 2 === 0 ? startMonth + 1 : startMonth;
   const issue = `${monday.getUTCFullYear()}${String(issueMonth).padStart(2, '0')}`;
@@ -529,6 +532,8 @@ async function getMeeting(date) {
 
 async function getWatchtowerStudy(date) {
   const monday = mondayOf(date);
+  const special = specialMeetingFor(monday.toISOString().slice(0,10),'watchtower');
+  if (special) return special;
   const mediaResults = await Promise.allSettled(Array.from({ length: 7 }, (_, offset) => {
     const issue = issueCode(monday, -offset);
     const url = `https://b.jw-cdn.org/apis/pub-media/GETPUBMEDIALINKS?pub=w&issue=${issue}&langwritten=T&output=json`;
@@ -623,12 +628,23 @@ function resolveContentUpdates(previous, outcomes, expected) {
   }
   const daily = useLatest(0, 'Texto diário', (v, requireCurrent = true) => Boolean(v?.date && v?.verse && v?.reference && v?.content &&
     (!requireCurrent || v.date === expected.daily)), previous.daily);
-  const bundle = useLatest(1, 'Reunião do meio de semana', (v, requireCurrent = true) => Boolean(v?.meeting?.reading && v?.midweekStudy?.content &&
-    v.meeting.weekOf && v.midweekStudy.weekOf && (!requireCurrent ||
-      (v.meeting.weekOf === expected.midweek && v.midweekStudy.weekOf === expected.midweek))),
+  const midweekSpecial = specialMeetingFor(expected.midweek,'midweek');
+  const watchtowerSpecial = specialMeetingFor(expected.watchtower,'watchtower');
+  const bundle = midweekSpecial ? {meeting:midweekSpecial,midweekStudy:midweekSpecial} : useLatest(1, 'Reunião do meio de semana', (v, requireCurrent = true) => {
+    if (!requireCurrent && v?.midweekStudy?.status==='special-event') {
+      const prior = specialMeetingFor(v.midweekStudy.weekOf,'midweek');
+      return matchesSpecialMeeting(v.meeting,prior)&&matchesSpecialMeeting(v.midweekStudy,prior);
+    }
+    return Boolean(v?.meeting?.reading && v?.midweekStudy?.content &&
+      v.meeting.weekOf && v.midweekStudy.weekOf && (!requireCurrent ||
+        (v.meeting.weekOf === expected.midweek && v.midweekStudy.weekOf === expected.midweek)));
+  },
     { meeting: previous.meeting, midweekStudy: previous.midweekStudy });
-  const watchtower = useLatest(2, 'A Sentinela', (v, requireCurrent = true) => Boolean(v?.title && v?.theme && v?.objective && v?.content && v?.weekOf &&
-    (!requireCurrent || v.weekOf === expected.watchtower)), previous.watchtower);
+  const watchtower = watchtowerSpecial || useLatest(2, 'A Sentinela', (v, requireCurrent = true) => {
+    if (!requireCurrent && v?.status==='special-event') return matchesSpecialMeeting(v,specialMeetingFor(v.weekOf,'watchtower'));
+    return Boolean(v?.title && v?.theme && v?.objective && v?.content && v?.weekOf &&
+      (!requireCurrent || v.weekOf === expected.watchtower));
+  }, previous.watchtower);
   return { daily, ...bundle, watchtower, errors };
 }
 
@@ -665,10 +681,10 @@ const dailyReadings = mergeDailyReadings(dailyDates, daily, futureDaily, previou
 const followingMonday = new Date(watchtowerTarget);
 followingMonday.setUTCDate(followingMonday.getUTCDate() + 7);
 const followingWeek = followingMonday.toISOString().slice(0, 10);
-let watchtowerNext = previous.watchtowerNext?.weekOf === followingWeek &&
+let watchtowerNext = specialMeetingFor(followingWeek,'watchtower') || (previous.watchtowerNext?.weekOf === followingWeek &&
   previous.watchtowerNext.title && previous.watchtowerNext.theme &&
   previous.watchtowerNext.objective && previous.watchtowerNext.content
-  ? previous.watchtowerNext : null;
+  ? previous.watchtowerNext : null);
 if (!watchtowerNext) {
   try {
     watchtowerNext = await getWatchtowerStudy(followingMonday);
@@ -715,7 +731,7 @@ const content = {
   updatedAt: new Date().toISOString(), timezone: 'America/Sao_Paulo',
   updateRules: { daily: '00:00 de Brasília, com leituras antecipadas', midweek: 'toda sexta-feira para a próxima semana', watchtower: 'toda segunda-feira', familyWorship: 'toda terça-feira' },
   daily, dailyReadings, meeting, midweekStudy, watchtower, watchtowerNext, covers, familyWorship, familyUpcoming,
-  familySchedule,
+  familySchedule, meetingExceptions: meetingExceptions(),
   previousUpdatedAt: previous.updatedAt || null, errors,
   updateHealth: {
     expected: { daily: expectedDaily, midweek: expectedMidweek, watchtower: expectedWatchtowerWeek, watchtowerNext: followingWeek, family: currentWeek },

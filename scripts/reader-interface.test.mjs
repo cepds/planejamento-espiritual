@@ -51,7 +51,7 @@ test('agenda no canto permite eventos e mantém dados do formato anterior', () =
 });
 
 test('versões do cache acompanham CSS e JS da página', () => {
-  for (const file of ['reader.js?v=25', 'reader.css?v=32', 'public-events.js?v=11', 'event-programs.js?v=2']) {
+  for (const file of ['reader.js?v=26', 'reader.css?v=32', 'public-events.js?v=11', 'event-programs.js?v=2']) {
     assert.ok(html.includes(file));
     assert.ok(worker.includes(file));
   }
@@ -616,7 +616,7 @@ test('nova lateral premium preserva rotas e exibe o ícone aprovado', async () =
   const svg = await read('icons/planejamento-espiritual.svg');
   assert.match(svg, /<svg/);
   assert.match(svg, /Planejamento Espiritual/);
-  assert.match(worker, /v50-atualizacao-resiliente/);
+  assert.match(worker, /v51-calendario-especial/);
   assert.match(worker, /\/icons\/planejamento-espiritual-original\.png/);
 });
 
@@ -678,7 +678,7 @@ test('A Sentinela tem pré-carregamento semanal e vira na segunda sem depender d
   assert.match(reader,/renderWatchtowerOnly\(incoming\)/);
   assert.match(updater,/watchtowerNext = await getWatchtowerStudy\(followingMonday\)/);
   assert.match(updater,/watchtower, watchtowerNext, covers/);
-  assert.match(html,/reader\.js\?v=25/);
+  assert.match(html,/reader\.js\?v=26/);
 });
 
 test('Agenda compacta preserva acesso à agenda completa e aos eventos',()=>{
@@ -708,4 +708,13 @@ test('recuperação automática de leituras semanais ausentes e link oficial de 
   assert.match(reader,/content.midweekStudy\?\.weekOf === expected/);
   assert.match(reader,/function renderFamilyOnly\(content\)/);
   assert.match(reader,/function weekRangeLabel\(week\)/);
+});
+
+test('semana da Celebração mostra evento especial sem confundir com falha de consulta',()=>{
+  assert.match(reader,/function specialMeetingForWeek\(content, week, kind\)/);
+  assert.match(reader,/if \(special\) return special/);
+  assert.match(reader,/midweekNeedsRefresh = !valid && !special/);
+  assert.match(reader,/renderSpecialMeeting\('watchtower', study\)/);
+  assert.match(reader,/renderSpecialMeeting\('midweek', special\)/);
+  assert.match(updater,/meetingExceptions: meetingExceptions\(\)/);
 });
