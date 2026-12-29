@@ -3374,9 +3374,10 @@ body .app {background:#162b35}
   .app .main .page .emergency-links button {white-space:normal;max-width:100%}
 }
 
-/* Uma superfície contínua. Controles e mídia mantêm seus próprios estados. */
+/* Superfície escura contínua dentro dos cartões e artigos. */
 body .app {
   --paper:#162b35;
+  --reading-bg:#0d202a;
   --edge:#344b55;
   background:var(--paper);
 }
@@ -3388,7 +3389,7 @@ body .app .main .page[data-reader-page] :is(
   .emergency-intro,.topic-grid section,.note,.agenda-shell,.agenda-header,
   .agenda-main,.agenda-events-panel
 ) {
-  background:var(--paper);
+  background:var(--reading-bg);
   box-shadow:none;
 }
 body .app .main .page[data-reader-page] :is(.reading,.agenda-shell,.emergency-intro) {
@@ -3401,13 +3402,13 @@ body .app .main .page .reading .study-comment-input {background:#1d3642}
 
 /* Hoje: cartões de acesso distintos da superfície de leitura. */
 body .app .main .page[data-reader-page="today"] :is(.today-feature-card,.today-event-card) {
-  background:#254451;
-  border-color:#42606c;
+  background:var(--reading-bg);
+  border-color:#2b4651;
   box-shadow:0 4px 12px rgb(5 20 27 / 14%);
 }
 body .app .main .page[data-reader-page="today"] .event-next-feature {
   background:transparent;
-  border-color:#42606c;
+  border-color:#2b4651;
 }
 body .app .main .page[data-reader-page="today"] .today-feature-card:is(:hover,:focus-visible) {
   border-color:#80a3ae;
