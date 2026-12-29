@@ -373,15 +373,17 @@
       const text = paragraphs[index];
       const question = text.match(/^Perguntas?\s+(\d+(?:\s*(?:a|e|[-–—])\s*\d+)?)\.\s*(.+)$/i);
       const numbered = text.match(/^(\d{1,2})\s+([\s\S]+)$/);
-      if (/^\[Quadro\]\s*Como responderia\?/i.test(text)) {
+      if (/^\[Quadro\]\s*Como\s+(?:você\s+)?responderia\?/i.test(text)) {
         review = studyEl('section', 'study-review');
-        review.append(studyEl('h3', '', 'Como responderia?'));
+        review.append(studyEl('h3', '', /você/i.test(text) ? 'Como você responderia?' : 'Como responderia?'));
         reviewList = studyEl('ul', 'study-review-list');
         review.append(reviewList);
         container.append(review);
+      } else if (review && /^\[Fim do quadro\.?\]$/i.test(text)) {
+        review = null;
       } else if (review && /^[\uE000-\uF8FF•]\s*/u.test(text)) {
         const questionText = text.replace(/^[\uE000-\uF8FF•]\s*/u, '')
-          .replace(/\s*\[Fim do quadro\.\]\s*/gi, '').trim();
+          .replace(/\s*\[Fim do quadro\.?\]\s*/gi, '').trim();
         if (questionText) {
           reviewQuestionIndex += 1;
           const item = studyEl('li', 'study-review-item');
@@ -389,6 +391,7 @@
           item.append(createWatchtowerReviewComment(reviewQuestionIndex));
           reviewList.append(item);
         }
+        if (/\[Fim do quadro\.?\]/i.test(text)) review = null;
       } else if (question) {
         const numbers = question[1].match(/\d+/g).map(Number);
         groupStart = numbers[0];

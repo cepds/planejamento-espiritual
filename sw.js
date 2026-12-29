@@ -1,7 +1,7 @@
 const CACHE_PREFIX = 'planejamento-espiritual-shell-';
-const CACHE_NAME = CACHE_PREFIX + 'v63-perguntas';
+const CACHE_NAME = CACHE_PREFIX + 'v64-recapitulacao';
 const CONTENT_KEY = '/data/content.json';
-const SHELL = ['/', '/index.html', '/reader.css?v=44', '/reader.js?v=31', '/public-events.js?v=12', '/event-programs.js?v=2', '/images/visita-super.jpg', '/images/congresso.svg', '/images/evento-padrao.svg', '/manifest.webmanifest', '/icons/pe-cobre.png', '/icons/planejamento-espiritual.svg'];
+const SHELL = ['/', '/index.html', '/reader.css?v=45', '/reader.js?v=32', '/public-events.js?v=12', '/event-programs.js?v=2', '/images/visita-super.jpg', '/images/congresso.svg', '/images/evento-padrao.svg', '/manifest.webmanifest', '/icons/pe-cobre.png', '/icons/planejamento-espiritual.svg'];
 
 async function validContent(response) {
   try {
