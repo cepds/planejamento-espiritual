@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-29T19:33:25.690Z",
+  "updatedAt": "2026-12-29T19:36:54.445Z",
   "timezone": "America/Sao_Paulo",
   "updateRules": {
     "daily": "00:00 de Brasília, com leituras antecipadas",
@@ -234,13 +234,14 @@
         "partNumber": 7,
         "partTitle": "Salve a si mesmo e a quem escuta você",
         "videoTitle": "Uma História Escrita por Jeová — Usando Filmes e Vídeos Para Ensinar",
-        "videoUrl": null,
+        "videoUrl": "https://www.jw.org/open?lank=pub-jwb-115_7_VIDEO&wtlocale=T",
         "sourceUrl": "https://wol.jw.org/pt/wol/meetings/r5/lp-t/2026/53",
         "questions": [
           "Como nossa organização tem usado filmes e vídeos para ensinar?",
           "Quais vídeos já tocaram seu coração ou ajudaram sua família?",
           "De que maneiras podemos usar os vídeos no nosso ministério, e como nos preparar para usá-los?"
-        ]
+        ],
+        "posterUrl": "https://cms-imgp.jw-cdn.org/img/p/jwb-115/univ/art/jwb-115_univ_wss_07_lg.jpg"
       }
     ]
   },
@@ -1618,7 +1619,7 @@
       "readingUrl": null
     }
   ],
-  "previousUpdatedAt": "2026-12-29T19:26:25.530Z",
+  "previousUpdatedAt": "2026-12-29T19:33:25.690Z",
   "errors": [],
   "updateHealth": {
     "expected": {
