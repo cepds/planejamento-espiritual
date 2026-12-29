@@ -315,13 +315,13 @@ function familyUpcomingFor(date, count = familyCatalog.length) {
 
 // Full dated library, including earlier weeks, allows swapping the current
 // study with the lesson programmed for any other date.
-function familyScheduleFor() {
-  const end = new Date(familyEnd + 'T00:00:00Z');
+function familyScheduleFor(date = familyStart) {
+  const end = new Date(Math.max(Date.parse(familyEnd), tuesdayOf(date).getTime()+54*7*86400000));
   const weeks = Math.floor((end - familyStart) / (7 * 86400000)) + 1;
   return Array.from({ length: weeks }, (_, index) => {
-    const date = new Date(familyStart);
-    date.setUTCDate(date.getUTCDate() + index * 7);
-    return familyWorshipFor(date);
+    const slot = new Date(familyStart);
+    slot.setUTCDate(slot.getUTCDate() + index * 7);
+    return {...familyWorshipFor(slot),scheduleThrough:end.toISOString().slice(0,10)};
   });
 }
 
@@ -419,6 +419,12 @@ function workbookProgramOnly(completeText, title) {
     else {
       const firstDetail = details.find((paragraph) => !/^\[/.test(paragraph));
       if (firstDetail) result.push(firstDetail);
+      if (result.includes('Nossa vida cristã')) {
+        for (const line of details) {
+          if (/^(?:mostre|assista|veja|reproduza)\s/i.test(line)) break;
+          if (line !== firstDetail && /\?\s*$/.test(line) && !line.startsWith('[')) result.push(line.replace(/^[\uE000-\uF8FF•]\s*/u,''));
+        }
+      }
     }
     result.push(...labels);
   });
@@ -482,6 +488,60 @@ async function publicationContentImages(media, track) {
     .map((name) => `https://cms-imgp.jw-cdn.org/img/p/${documentId}/univ/art/${name.replace(/\.jpg$/, '_xl.jpg')}`);
 }
 
+
+async function weeklyPublication(monday) {
+  const month = monday.getUTCMonth();
+  const first = month - month%2;
+  const issue = [months[first],months[first+1],monday.getUTCFullYear(),'mwb'].join('-').replace('ç','c');
+  const index = 'https://www.jw.org/pt/biblioteca/jw-apostila-do-mes/'+issue+'/';
+  const html = async url => {
+    const response = await fetch(url,{signal:AbortSignal.timeout(12000)});
+    if (!response.ok) throw new Error('HTTP '+response.status);
+    return response.text();
+  };
+  try {
+    const list = await html(index);
+    for (const [,path] of list.matchAll(/href="(\/pt\/biblioteca\/jw-apostila-do-mes\/[^"]+)"/gi)) {
+      const slug = decodeURIComponent(path).toLowerCase().replaceAll('ç','c');
+      if (!slug.includes('/'+issue+'/') || !slug.includes('-para-'+monday.getUTCDate()+'-') ||
+          !slug.split('-para-').at(-1).includes('-de-'+months[month].replace('ç','c')+'-')) continue;
+      const url = 'https://www.jw.org'+path;
+      return {url,html:await html(url)};
+    }
+  } catch (error) { console.warn('Índice da apostila:',error.message); }
+  try {
+    const calendar = await html(wolMeetingUrl(monday));
+    const id = calendar.match(/pub-mwb\s+docId-(\d+)\b/i)?.[1];
+    if (id) {
+      const url = 'https://www.jw.org/finder?wtlocale=T&docid='+id;
+      return {url,html:await html(url)};
+    }
+  } catch(error) { console.warn('Agenda semanal:',error.message); }
+  return null;
+}
+
+export function weeklyHtmlText(html) {
+  const lines = [];
+  const sections = ['Tesouros da Palavra de Deus','Faça seu melhor no ministério','Nossa vida cristã'];
+  const body = html.replace(/<figure\b[^>]*>[\s\S]*?<\/figure>/gi,'');
+  for (const [,tag,inner] of body.matchAll(/<(h[123]|p)\b[^>]*data-pid="\d+"[^>]*>([\s\S]*?)<\/\1>/gi)) {
+    const text = decodeHtml(inner);
+    if (!text || /^Sua resposta$/i.test(text)) continue;
+    const duration = text.match(/^\((\d+)\s*min\)\s*(.*)/i);
+    if (duration && /^\d+\./.test(lines.at(-1))) {
+      lines[lines.length-1]+=' ('+duration[1]+' min)';
+      if (duration[2]) lines.push(duration[2]);
+    } else {
+      const section = sections.find(s=>s.toUpperCase()===text.toUpperCase());
+      lines.push(section||text);
+    }
+    if (/^Cântico.*e oração$/i.test(text) && lines.includes('Nossa vida cristã')) break;
+  }
+  if (!lines.includes('Nossa vida cristã') || !lines[1]) throw new Error('Apostila semanal incompleta');
+  const title = lines[0]+' ('+lines[1]+')';
+  return {title,completeText:[title,...lines.slice(2)].join('\n\n')};
+}
+
 async function getMeeting(date) {
   const monday = mondayOf(date);
   const special = specialMeetingFor(monday.toISOString().slice(0,10),'midweek');
@@ -490,42 +550,50 @@ async function getMeeting(date) {
   const issueMonth = startMonth % 2 === 0 ? startMonth + 1 : startMonth;
   const issue = `${monday.getUTCFullYear()}${String(issueMonth).padStart(2, '0')}`;
   const mediaUrl = `https://b.jw-cdn.org/apis/pub-media/GETPUBMEDIALINKS?pub=mwb&issue=${issue}&langwritten=T&output=json`;
-  const media = await (await fetchWithTimeout(mediaUrl)).json();
+  const page = await weeklyPublication(monday);
+  const media = await fetchWithTimeout(mediaUrl).then(r=>r.json()).catch(()=>({}));
   const weeklyFiles = media.files?.T?.RTF?.filter((file) => file.hasTrack) || [];
-  const prefix = `${monday.getUTCDate()} `;
-  const current = weeklyFiles.find((file) => decodeHtml(file.title).toLowerCase().startsWith(prefix) && decodeHtml(file.title).toLowerCase().includes(`de ${months[startMonth]}`));
-  if (!current) throw new Error('Apostila semanal não encontrada.');
-  const title = decodeHtml(current.title);
-  const reading = title.match(/\(([^)]+)\)/)?.[1]?.replace(/\s+a\s+/g, '–') || title;
-  const rtf = await (await fetchWithTimeout(current.file.url)).text();
-  const text = rtfToText(rtf);
-  const completeText = normalizeReferences(rtfToParagraphs(rtf));
+  const prefix = monday.getUTCDate()+' ';
+  const current = weeklyFiles.find(file=>decodeHtml(file.title).toLowerCase().startsWith(prefix) &&
+    decodeHtml(file.title).toLowerCase().includes('de '+months[startMonth]));
+  let rtf = '';
+  if (current) {
+    try { rtf = await (await fetchWithTimeout(current.file.url)).text(); }
+    catch (error) { if (!page) throw error; }
+  }
+  if (!rtf && !page) throw new Error('Apostila semanal não encontrada.');
+  const {title,completeText} = rtf
+    ? {title:decodeHtml(current.title),completeText:normalizeReferences(rtfToParagraphs(rtf))}
+    : weeklyHtmlText(page.html);
+  const reading = title.match(/\(([^)]+)\)/)?.[1] || title;
+  const text = rtf ? rtfToText(rtf) : completeText;
   const treasure = text.match(/1\.\s+(.+?)\s*\(10 min\)/i)?.[1] || 'Tesouros da Palavra de Deus';
-  const points = extractStudyPoints(rtf, treasure);
+  const points = rtf ? extractStudyPoints(rtf, treasure) : [];
   const content = workbookProgramOnly(completeText, title);
   const lifeVideos = extractLifeVideoDiscussions(completeText, wolMeetingUrl(monday));
-  await addLifeVideoPosters(lifeVideos, wolMeetingUrl(monday));
+  await addLifeVideoPosters(lifeVideos, wolMeetingUrl(monday), fetch, page?.html);
   const sections = content.split(/\n\s*\n/);
   const studyIndex = sections.findIndex((line) => /^\d+\.\s*Estudo bíblico de congregação\b/i.test(line));
   const studyReference = studyIndex >= 0 ? sections[studyIndex + 1] : null;
   const congregationStudy = studyReference
-    ? await loadCongregationStudy(studyReference, wolMeetingUrl(monday))
+    ? await loadCongregationStudy(studyReference, wolMeetingUrl(monday), fetch, page?.html)
     : null;
   if (congregationStudy) console.log('Estudo de congregação:',
     congregationStudy.reference,
     '| capítulos:', congregationStudy.chapters.map(({ number, content: blocks }) =>
       number + '(' + blocks.length + ' blocos)').join(', '));
-  const image = current.trackImage?.url || null;
-  const contentImages = await publicationContentImages(media, current.track);
+  const image = current?.trackImage?.url || page?.html.match(/<meta property="og:image" content="([^"]+)"/)?.[1] || null;
+  const contentImages = current ? await publicationContentImages(media, current.track).catch(()=>[]) :
+    [...(page?.html || '').matchAll(/data-zoom=["'](https:\/\/cms-imgp\.jw-cdn\.org\/img\/[^"']+_cnt_[^"']+)["']/g)].map(m=>m[1]);
   const meeting = {
     weekOf: monday.toISOString().slice(0, 10), reading, treasure, points,
-    sourceUrl: current.file.url, coverUrl: media.pubImage?.url || image
+    sourceUrl: current?.file?.url || page.url, coverUrl: media.pubImage?.url || image
   };
   const midweekStudy = {
     weekOf: meeting.weekOf, title: reading.toUpperCase(), content,
     images: contentImages.length ? contentImages : (image ? [image] : []),
     heroImageUrl: contentImages[0] || image || null,
-    coverUrl: meeting.coverUrl, url: wolMeetingUrl(monday),
+    coverUrl: meeting.coverUrl, url: page?.url || wolMeetingUrl(monday),
     congregationStudy, lifeVideos
   };
   return { meeting, midweekStudy };
@@ -702,7 +770,7 @@ for (const [index, result] of futureDaily.entries()) {
   }
 }
 const covers = { workbook: midweekStudy.coverUrl || meeting.coverUrl, watchtower: watchtower.coverUrl };
-const schedule = familyScheduleFor();
+const schedule = familyScheduleFor(now);
 const knownVisuals = new Map(
   [...(Array.isArray(previous.familySchedule) ? previous.familySchedule : []),
     ...(Array.isArray(previous.familyUpcoming) ? previous.familyUpcoming : []),

@@ -367,11 +367,18 @@
     let review = null;
     let reviewList = null;
     let reviewQuestionIndex = 0;
+    let reading = false;
     let groupStart = 0;
     let groupEnd = 0;
     for (let index = 0; index < paragraphs.length; index++) {
-      const text = paragraphs[index];
-      const question = text.match(/^Perguntas?\s+(\d+(?:\s*(?:a|e|[-–—])\s*\d+)?)\.\s*(.+)$/i);
+      const original = paragraphs[index];
+      const startsReading = /^\[Leitura dos? textos? de\]/i.test(original);
+      const referenceLine = /^.{1,55}?\d+:\d+[^:]*:/.test(original);
+      const scriptureLine = startsReading || (reading && referenceLine);
+      reading = scriptureLine && !/\[Fim da leitura\.?\]/i.test(original);
+      const text = original.replace(/\s*\[Fim (?:da leitura|do quadro|da nota)\.?\]/gi, '').replace(/(\S)\s*\[Nota\]/gi, '$1 — Nota:').trim();
+      if (!text) { if (/Fim do quadro/i.test(original)) review = null; continue; }
+      const question = text.match(/^Perguntas?\s+(\d+(?:\s*(?:a|e|,|[-–—])\s*\d+)?)\.\s*(.+)$/i);
       const numbered = text.match(/^(\d{1,2})\s+([\s\S]+)$/);
       if (/^\[Quadro\]\s*Como\s+(?:você\s+)?responderia\?/i.test(text)) {
         review = studyEl('section', 'study-review');
@@ -391,7 +398,9 @@
           item.append(createWatchtowerReviewComment(reviewQuestionIndex));
           reviewList.append(item);
         }
-        if (/\[Fim do quadro\.?\]/i.test(text)) review = null;
+        if (/\[Fim do quadro\.?\]/i.test(original)) review = null;
+      } else if (/^\[Quadro\]/i.test(text)) {
+        container.append(studyEl('h3', 'study-section-title', text.replace(/^\[Quadro\]\s*/i, '')));
       } else if (question) {
         const numbers = question[1].match(/\d+/g).map(Number);
         groupStart = numbers[0];
@@ -400,10 +409,9 @@
         card.append(studyEl('span', 'study-question-number', numbers.join('–')));
         card.append(studyEl('p', 'study-question-text', question[2]));
         container.append(card);
-      } else if (/^\[Leitura do texto de\]/i.test(text)) {
+      } else if (scriptureLine) {
         const scripture = studyEl('blockquote', 'study-scripture');
-        const cleaned = text.replace(/^\[Leitura do texto de\]\s*/i, '')
-          .replace(/\s*\[Fim da leitura\.?\]/gi, '').trim();
+        const cleaned = text.replace(/^\[Leitura dos? textos? de\]\s*/i, '');
         // O primeiro ":" pertence ao capítulo e versículo (Atos 17:10, 11).
         const passage = cleaned.match(/^(.+?\d+\s*:\s*\d+[^:]*):\s*([\s\S]+)$/);
         if (passage) scripture.append(studyEl('strong', 'scripture-reference', passage[1].trim()));
@@ -569,7 +577,7 @@
     } else {
       const count = chapters.length;
       panel.append(studyEl('p', 'congregation-chapter-count',
-        count === 1 ? '1 capítulo nesta reunião' : count + ' leituras nesta reunião'));
+        count === 1 ? (chapters[0].label ? '1 leitura nesta reunião' : '1 capítulo nesta reunião') : count + ' leituras nesta reunião'));
       if (count > 1) {
         const shortcuts = studyEl('nav', 'chapter-shortcuts');
         shortcuts.setAttribute('aria-label', 'Ir para a leitura');
@@ -638,6 +646,7 @@
               if (caption) section.append(studyEl('p', 'study-image-caption', caption));
             } else {
               const paragraph = studyEl('p', 'congregation-content-paragraph');
+              if (block.number) paragraph.append(studyEl('span','study-paragraph-index',block.number));
               let rest = block.text;
               for (const mark of block.emphasis || []) {
                 const at = rest.indexOf(mark.text);

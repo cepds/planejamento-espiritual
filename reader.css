@@ -3709,3 +3709,5 @@ body .app .main .page[data-reader-page="today"] .today-feature-card:is(:hover,:f
   border:1px solid #ffffff66;
 }
 #midweek-content .life-video-poster:hover::after {background-color:#0d202a;border-color:var(--copper)}
+
+#midweek-content .congregation-content-paragraph .study-paragraph-index {display:inline-block;min-width:1.75em;padding:2px 5px;border-radius:7px;background:#294956;color:var(--copper);text-align:center;font:700 .9rem/1.6 var(--ui);margin-right:9px}

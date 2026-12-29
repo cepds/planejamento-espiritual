@@ -51,7 +51,10 @@ test('calendário ampliado preserva as oito semanas iniciais e a data de Abigail
   assert.equal(familyWorshipFor(utcDate('2026-11-17')).title, familyCatalog[8].title);
   const schedule = familyScheduleFor();
   assert.equal(schedule[0].weekOf, '2026-09-22');
-  assert.equal(schedule.at(-1).weekOf, '2027-08-31');
+  assert.ok(schedule.at(-1).weekOf >= '2027-08-31');
+  const future = familyScheduleFor(utcDate('2027-12-31'));
+  assert.ok(future.at(-1).weekOf >= '2028-12-31');
+  assert.equal(future.at(-1).scheduleThrough, future.at(-1).weekOf);
   assert.equal(new Set(schedule.map((item) => item.weekOf)).size, schedule.length);
   for (let index = 1; index < schedule.length; index++) {
     assert.equal(utcDate(schedule[index].weekOf) - utcDate(schedule[index - 1].weekOf), 7 * 86400000);

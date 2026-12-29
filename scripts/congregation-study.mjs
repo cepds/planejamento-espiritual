@@ -142,9 +142,89 @@ async function illustratedPage(id, fetchPage) {
   } catch { return null; }
 }
 
-async function loadCongregationStudy(raw, fallbackUrl, fetchPage = fetch) {
+
+// Usa os intervalos oficiais da apostila, sem depender de uma edição ou livro específico.
+function assignedReading(html, first, last) {
+  const title = decodeHtmlText(html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1]);
+  html = html.replace(/(\s[\w-]+)=\x27([^\x27"<>]*)\x27/g, '$1="$2"');
+  const box = html.match(new RegExp('<div\\b[^>]*data-pid="'+first+'"[^>]*boxTtl[^>]*>([\\s\\S]*?)</div>','i'));
+  if (box) {
+    const body = extractElementByClass(html.slice(box.index + box[0].length),'boxContent');
+    return {title:decodeHtmlText(box[1]),content:wcgBlocks('<div class="bodyTxt">'+body+'</div>').content};
+  }
+  const blocks = [...html.matchAll(/<(p|h[2-6])\b([^>]*?)data-pid="(\d+)"([^>]*)>([\s\S]*?)<\/\1>/gi)];
+  const related = new Map(blocks.filter(m=>/\bqu\b/.test(m[2]+m[4])).map(m=>[Number(m[3]),decodeHtmlText(m[5])]));
+  const seen = new Set();
+  const content = [];
+  for (const match of blocks) {
+    const [raw,tag,before,id,after,inner] = match;
+    if (Number(id)<first || Number(id)>last || related.has(Number(id))) continue;
+    const links = (before+after).match(/data-rel-pid="\[([\d, ]+)\]"/)?.[1] || '';
+    for (const key of links.split(',').map(Number)) {
+      if (related.has(key) && !seen.has(key)) {
+        content.push({kind:'question',text:related.get(key)});
+        seen.add(key);
+      }
+    }
+    const number = inner.match(/data-pnum="(\d+)"/)?.[1];
+    const text = decodeHtmlText(inner.replace(/<span\b[^>]*data-pnum="\d+"[^>]*>[\s\S]*?<\/span>/i,''));
+    if (!text || /^Sua resposta$/i.test(text)) continue;
+    const emphasis = [...inner.matchAll(/<(strong|em)\b[^>]*>([\s\S]*?)<\/\1>/gi)]
+      .map(m=>({tag:m[1],text:decodeHtmlText(m[2])})).filter(m=>m.text && text.includes(m.text));
+    const response = /^\s*<(?:div|section)\b[^>]*class="[^"]*gen-field/i.test(html.slice(match.index+raw.length,match.index+raw.length+200));
+    const kind = response ? 'question' : tag!=='p' || (!number && /^\d+\.\s/.test(text) && text===text.toUpperCase()) ? 'heading' : 'paragraph';
+    content.push({kind,text,number,emphasis});
+  }
+  if (content[0]?.kind === 'heading' && /^Lições do livro/i.test(content[0].text)) return {title:content.shift().text,content};
+  return {title,content};
+}
+
+async function linkedStudy(raw, meetingUrl, request, programHtml) {
+  const code = raw.trim().match(/^([a-z][a-z0-9-]{1,11})\s/i)?.[1];
+  if (!code || !/^https:\/\/wol\.jw\.org\/pt\/wol\/meetings\//.test(meetingUrl)) return null;
+  const read = async url => {
+    const response = await request(url,{signal:AbortSignal.timeout(15000)});
+    if (!response.ok) throw new Error('HTTP '+response.status);
+    return response.text();
+  };
+  try {
+    let program = programHtml;
+    if (!program) {
+      const calendar = await read(meetingUrl);
+      const id = calendar.match(/pub-mwb\s+docId-(\d+)\b/i)?.[1];
+      if (!id) return null;
+      program = await read('https://www.jw.org/finder?wtlocale=T&docid='+id);
+    }
+    const start = program.search(/Estudo bíblico de congregação/i);
+    if (start<0) return null;
+    const part = program.slice(start).split(/Comentários finais/i)[0];
+    const cache = new Map();
+    const chapters = [];
+    for (const [,attrs,labelHtml] of part.matchAll(/<a\b([^>]+)>([\s\S]*?)<\/a>/gi)) {
+      const properties = attrs.replaceAll("'", '"');
+      if (!properties.includes('pub-'+code+'"')) continue;
+      const path = properties.match(/href="(\/pt\/biblioteca\/[^"]+)"/)?.[1];
+      const range = properties.match(/data-highlightrange="p(\d+)(?:-p(\d+))?"/);
+      if (!path || !range) continue;
+      const url = new URL(path,'https://www.jw.org');
+      if (url.origin !== 'https://www.jw.org') continue;
+      const page = url.origin+url.pathname;
+      const label = decodeHtmlText(labelHtml);
+      const entry = {number:'p'+range[1],label,title:label,url:url.href,content:[]};
+      try {
+        if (!cache.has(page)) cache.set(page,await read(page));
+        const parsed = assignedReading(cache.get(page),Number(range[1]),Number(range[2] || range[1]));
+        if (parsed.title) Object.assign(entry,parsed);
+      } catch(error) { console.warn(label,error.message); }
+      chapters.push(entry);
+    }
+    return chapters.length ? {bookCode:code,reference:raw,sourceUrl:meetingUrl,chapters} : null;
+  } catch(error) { console.warn('Leituras indicadas:',error.message); return null; }
+}
+
+async function loadCongregationStudy(raw, fallbackUrl, fetchPage = fetch, programHtml = '') {
   const reference = parseCongregationReference(raw);
-  if (!reference) return null;
+  if (!reference) return linkedStudy(String(raw || ''),fallbackUrl,fetchPage,programHtml);
   const supported = reference.bookCode === 'wcg';
   const collection = supported ? WC_G_BOOK : null;
   const supplements = [];
