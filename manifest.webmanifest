@@ -6,8 +6,8 @@
   "start_url": "/#today",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#162b35",
-  "theme_color": "#162b35",
+  "background_color": "#0d202a",
+  "theme_color": "#0d202a",
   "icons": [
     {
       "src": "icons/pe-cobre.png",

@@ -51,7 +51,7 @@ test('agenda no canto permite eventos e mantém dados do formato anterior', () =
 });
 
 test('versões do cache acompanham CSS e JS da página', () => {
-  for (const file of ['reader.js?v=29', 'reader.css?v=41', 'public-events.js?v=12', 'event-programs.js?v=2']) {
+  for (const file of ['reader.js?v=29', 'reader.css?v=42', 'public-events.js?v=12', 'event-programs.js?v=2']) {
     assert.ok(html.includes(file));
     assert.ok(worker.includes(file));
   }
@@ -332,7 +332,7 @@ test('videos de Nossa Vida Cristã exibem fonte oficial e comentários por pergu
 test('tema petróleo preserva o modo de leitura nas rotas de reuniões e não altera outros conteúdos', () => {
   assert.match(reader, /document\.body\.classList\.toggle\('meetings-reading-theme', page === 'meetings'\)/);
   assert.match(reader, /const meetingsRoute = \['meetings', 'meetings-midweek', 'meetings-weekend'\]/);
-  assert.match(css, /body\.meetings-reading-theme\{background:#162b35\}/);
+  assert.match(css, /body\.meetings-reading-theme\{background:#0d202a\}/);
   assert.match(css, /\.meetings-reading-theme \.main\{/);
   assert.match(css, /\.meetings-reading-theme \.study-reading\{/);
   assert.match(css, /\.meetings-reading-theme \.meeting-tabs \[role="tab"\]\[aria-selected="true"\]/);
@@ -453,7 +453,7 @@ test('refinamento destas três abas não modifica a barra lateral nem a aba Hoje
   assert.match(nav, /data-reader-link="emergencies"/);
   assert.match(css, /Leitura editorial refinada: Texto diário, Adoração em família e Emergências/);
   assert.match(css, /Aba Hoje — refinamento editorial dos quatro cards originais/);
-  assert.match(css, /body\.meetings-reading-theme\{background:#162b35\}/);
+  assert.match(css, /body\.meetings-reading-theme\{background:#0d202a\}/);
 });
 
 
@@ -527,8 +527,8 @@ test('botão JW.org é padronizado e fundo petróleo em todas as abas', () => {
   assert.match(html, /class="source-pill" href="https:\/\/www\.jw\.org\/pt\/"/);
   assert.match(css, /UNIFICAÇÃO: base azul-grafite das reuniões em todas as cinco páginas/);
   const unified = css.slice(css.indexOf('UNIFICAÇÃO: base azul-grafite'));
-  assert.match(unified, /body\{\s*--bg:#162b35/);
-  assert.match(unified, /background:#162b35/);
+  assert.match(unified, /body\{\s*--bg:#0d202a/);
+  assert.match(unified, /background:#0d202a/);
   assert.match(unified, /body \.source-pill,\s*body\.meetings-reading-theme \.source-pill/);
   assert.match(unified, /background:#334f5c/);
   for (const name of ['daily','family','emergencies','today']) {
@@ -588,7 +588,7 @@ test('nova lateral premium preserva rotas e exibe o ícone aprovado', async () =
   assert.match(html, /rel="icon" href="icons\/pe-cobre\.png" type="image\/png"/);
   assert.match(html, /rel="apple-touch-icon" href="icons\/pe-cobre\.png"/);
   const manifest = JSON.parse(await read('manifest.webmanifest'));
-  assert.equal(manifest.theme_color, '#162b35');
+  assert.equal(manifest.theme_color, '#0d202a');
   assert.equal(manifest.start_url, '/#today');
   assert.ok(manifest.icons.some(item => item.src === 'icons/pe-cobre.png'));
   assert.ok(manifest.icons.some(item => item.sizes === '1254x1254' && item.type === 'image/png'));
@@ -599,7 +599,7 @@ test('nova lateral premium preserva rotas e exibe o ícone aprovado', async () =
   const svg = await read('icons/planejamento-espiritual.svg');
   assert.match(svg, /<svg/);
   assert.match(svg, /Planejamento Espiritual/);
-  assert.match(worker, /v60-cards-escuros/);
+  assert.match(worker, /v61-fundo-profundo/);
   assert.match(worker, /\/icons\/pe-cobre\.png/);
 });
 
@@ -699,7 +699,7 @@ test('semana da Celebração mostra evento especial sem confundir com falha de c
 
 test('paleta petróleo preservada no menu lateral',()=>{
   const section=css.slice(css.indexOf('/* Sidebar premium — água e azul-petróleo.'),css.indexOf('/* Agenda: programas completos'));
-  assert.match(section,/linear-gradient\(161deg,#334f5c 0%,#162b35/);
+  assert.match(section,/linear-gradient\(161deg,#334f5c 0%,#0d202a/);
   assert.match(section,/linear-gradient\(118deg,#334f5c 0%,#00616b 100%\)/);
   assert.match(section,/\.sidebar \.nav a\[aria-current="page"\]::after/);
   assert.match(section,/color:#d5f3f0/);
