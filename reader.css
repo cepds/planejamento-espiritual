@@ -3563,3 +3563,57 @@ body .app .main .page[data-reader-page="today"] .today-feature-card:is(:hover,:f
   min-height:68px;
   font:400 1rem/1.45 var(--ui);
 }
+
+/* Apostila: conservar o programa e agrupar somente perguntas e respostas. */
+#midweek-content :is(.study-program-question,.life-video-question,.congregation-content-question) {
+  padding:15px 18px;
+  margin:22px 0 0;
+  background:#213e49;
+  color:var(--text);
+  border:1px solid #365965;
+  border-radius:13px 13px 0 0;
+  font:600 1.03rem/1.55 var(--ui);
+  text-wrap:pretty;
+}
+#midweek-content :is(.study-program-question,.life-video-question,.congregation-content-question) + .study-comment-box {
+  margin:0 0 20px;
+  background:#19313c;
+  border:1px solid #365965;
+  border-top:0;
+  border-radius:0 0 13px 13px;
+  padding:13px 16px 16px;
+}
+#midweek-content .study-comment-label {
+  font:600 .82rem/1.4 var(--ui);
+  color:var(--copper);
+  margin-bottom:7px;
+}
+#midweek-content .study-comment-input {
+  background:#112933;
+  border:1px solid #395866;
+  padding:10px 12px;
+  border-radius:9px;
+  font:400 1rem/1.5 var(--ui);
+  color:var(--text);
+  width:100%;
+}
+#midweek-content .study-comment-box p:empty {display:none}
+#midweek-content .congregation-content-heading {
+  font:600 1.15rem/1.4 var(--ui);
+  color:var(--text);
+  margin:28px 0 14px;
+  border-inline-start:3px solid var(--copper);
+  padding-left:12px;
+}
+#midweek-content .congregation-chapter {scroll-margin-top:16px}
+#midweek-content .chapter-shortcuts {display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 18px}
+#midweek-content .chapter-shortcuts button {
+  background:#213e49;color:var(--text);border:1px solid #466875;border-radius:10px;
+  padding:9px 14px;min-height:44px;font:600 .94rem var(--ui);cursor:pointer;
+}
+#midweek-content .chapter-shortcuts button:hover {border-color:var(--copper)}
+@media(max-width:600px) {
+  #midweek-content .study-program-item-body {padding-inline:0;margin-inline:0}
+  #midweek-content :is(.study-program-question,.life-video-question,.congregation-content-question) {padding:13px}
+  #midweek-content .congregation-panel {padding-inline:10px}
+}

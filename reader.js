@@ -456,31 +456,37 @@
   }
 
   function createJewelComment(study) {
-    const block = studyEl('div', 'study-comment-box study-jewels-comment');
-    const label = studyEl('label', 'study-comment-label', 'Meu comentário · Joias espirituais');
+    return createProgramComment(jewelCommentKey(study), 'midweek-jewels-comment', true);
+  }
+
+  function createProgramComment(key, id, jewels = false) {
+    const block = studyEl('div', jewels ? 'study-comment-box study-jewels-comment' : 'study-comment-box program-comment');
+    const label = studyEl('label', 'study-comment-label', 'Meu comentário');
     const field = studyEl('textarea', 'study-comment-input');
     const status = studyEl('p', 'study-jewels-save-state');
-    field.id = 'midweek-jewels-comment';
+    field.id = id;
+    status.id = id + '-status';
+    field.setAttribute('aria-describedby', status.id);
     field.rows = 2;
-    field.placeholder = 'Anote suas joias espirituais…';
+    field.placeholder = 'Escreva sua resposta ou comentário…';
     field.spellcheck = true;
     field.setAttribute('autocapitalize', 'sentences');
     label.htmlFor = field.id;
     try {
-      field.value = localStorage.getItem(jewelCommentKey(study)) || '';
-      status.textContent = 'Comentário pessoal salvo neste navegador.';
+      field.value = localStorage.getItem(key) || '';
+      status.textContent = field.value ? 'Salvo neste navegador.' : '';
     } catch (error) {
-      console.warn('Comentário de Joias indisponível:', error);
+      console.warn('Comentário da reunião indisponível:', error);
       status.textContent = 'Não foi possível recuperar o comentário deste navegador.';
     }
     field.addEventListener('input', () => {
       resizeWatchtowerComment(field);
       try {
-        if (field.value.trim()) localStorage.setItem(jewelCommentKey(study), field.value);
-        else localStorage.removeItem(jewelCommentKey(study));
-        status.textContent = 'Salvo neste navegador.';
+        if (field.value.trim()) localStorage.setItem(key, field.value);
+        else localStorage.removeItem(key);
+        status.textContent = field.value.trim() ? 'Salvo neste navegador.' : '';
       } catch (error) {
-        console.warn('Falha ao guardar comentário de Joias:', error);
+        console.warn('Falha ao guardar comentário da reunião:', error);
         status.textContent = 'Não foi possível salvar. Copie o comentário antes de sair.';
       }
     });
@@ -513,7 +519,7 @@
     const key = congregationCommentKey(study, chapter, questionIndex);
     try {
       field.value = localStorage.getItem(key) || '';
-      status.textContent = 'Comentário pessoal salvo neste navegador.';
+      status.textContent = field.value ? 'Salvo neste navegador.' : '';
     } catch (error) {
       console.warn('Não foi possível ler o comentário do estudo bíblico:', error);
       status.textContent = 'Não foi possível ler o comentário salvo.';
@@ -523,7 +529,7 @@
       try {
         if (field.value.trim()) localStorage.setItem(key, field.value);
         else localStorage.removeItem(key);
-        status.textContent = 'Salvo neste navegador.';
+        status.textContent = field.value.trim() ? 'Salvo neste navegador.' : '';
       } catch (error) {
         console.warn('Falha ao salvar comentário de congregação:', error);
         status.textContent = 'Não foi possível salvar. Copie seu comentário antes de sair.';
@@ -548,7 +554,10 @@
     const panel = studyEl('div', 'congregation-panel');
     if (data?.bookTitle) panel.append(studyEl('p', 'congregation-book-name', data.bookTitle));
     if (!chapters.length) {
-      panel.append(studyEl('p', 'congregation-fallback', 'A leitura deste estudo está disponível na publicação oficial.'));
+      const pages = String(referenceText || data?.reference || '').match(/\b(?:págs?|páginas?|pp?)\.?\s*\d+(?:\s*(?:[-–—,]|a|e)\s*\d+)*/i);
+      panel.append(studyEl('p', 'congregation-fallback', pages
+        ? 'Consulte ' + pages[0] + ' na publicação indicada na programação oficial.'
+        : 'A leitura deste estudo está disponível na publicação oficial.'));
       const original = officialUrl(study.url);
       if (original) {
         const link = studyEl('a', 'inline-link', 'Abrir programação no JW.org ↗');
@@ -561,9 +570,25 @@
       const count = chapters.length;
       panel.append(studyEl('p', 'congregation-chapter-count',
         count === 1 ? '1 capítulo nesta reunião' : count + ' capítulos nesta reunião'));
+      if (count > 1) {
+        const shortcuts = studyEl('nav', 'chapter-shortcuts');
+        shortcuts.setAttribute('aria-label', 'Ir para o capítulo');
+        for (const chapter of chapters) {
+          const button = studyEl('button', '', 'Cap. ' + chapter.number);
+          button.type = 'button';
+          button.addEventListener('click', () => {
+            const destination = panel.querySelectorAll('.congregation-chapter')[chapters.indexOf(chapter)];
+            destination.focus({ preventScroll: true });
+            destination.scrollIntoView({ block: 'start' });
+          });
+          shortcuts.append(button);
+        }
+        panel.append(shortcuts);
+      }
       for (const chapter of chapters) {
         let questionIndex = 0;
         const section = studyEl('section', 'congregation-chapter');
+        section.tabIndex = -1;
         section.append(studyEl('span', 'congregation-chapter-label', 'Capítulo ' + chapter.number));
         section.append(studyEl('h5', 'congregation-chapter-title', chapter.title || ('Capítulo ' + chapter.number)));
         const blocks = Array.isArray(chapter.content) ? chapter.content : [];
@@ -574,9 +599,12 @@
               section.append(studyEl('h6', 'congregation-content-heading', block.text));
             } else if (block.kind === 'question') {
               questionIndex += 1;
-              section.append(studyEl('p', 'congregation-content-question', block.text));
+              const questionText = block.text.replace(/\s+(?:[A-Z] )?Sua resposta(?:\s+.*)?$/iu, '').trim();
+              section.append(studyEl('p', 'congregation-content-question', questionText));
               // Cada pergunta tem seu próprio comentário imediatamente abaixo.
               section.append(createCongregationComment(study, chapter, questionIndex));
+              const caption = block.text.slice(questionText.length).replace(/^\s*(?:[A-Z] )?Sua resposta\s*/i, '').trim();
+              if (caption) section.append(studyEl('p', 'study-image-caption', caption));
             } else {
               section.append(studyEl('p', 'congregation-content-paragraph', block.text));
             }
@@ -631,7 +659,7 @@
     const key = lifeVideoCommentKey(study, video, videoIndex, questionIndex);
     try {
       field.value = localStorage.getItem(key) || '';
-      status.textContent = 'Comentário salvo somente neste navegador.';
+      status.textContent = field.value ? 'Salvo neste navegador.' : '';
     } catch (error) {
       console.warn('Falha ao recuperar comentário do vídeo:', error);
       status.textContent = 'Não foi possível recuperar o comentário.';
@@ -641,7 +669,7 @@
       try {
         if (field.value.trim()) localStorage.setItem(key, field.value);
         else localStorage.removeItem(key);
-        status.textContent = 'Salvo neste navegador.';
+        status.textContent = field.value.trim() ? 'Salvo neste navegador.' : '';
       } catch (error) {
         console.warn('Falha ao salvar comentário do vídeo:', error);
         status.textContent = 'Não foi possível salvar. Copie seu texto antes de sair.';
@@ -729,7 +757,7 @@
         // Already shown in the date band above.
       } else {
         const target = currentItem || currentSection;
-        target.append(studyEl('p', text.includes('?') ? 'study-program-question' : 'study-program-paragraph', text));
+        target.append(studyEl('p', /\?(?:\s*\([^?]*\))?\s*$/u.test(text) ? 'study-program-question' : 'study-program-paragraph', text));
       }
     }
     // Adiciona os recursos somente às partes corretas da apostila.
@@ -737,9 +765,20 @@
       const title = item.querySelector('.study-program-item-heading h4')?.textContent || '';
       const body = item.querySelector('.study-program-item-body');
       if (!body) continue;
-      if (/^Joias espirituais$/i.test(title)) {
-        body.append(createJewelComment(study));
-      } else if (item.closest('.study-program-section--life') &&
+      const jewels = /^Joias espirituais$/i.test(title);
+      const questions = [...body.querySelectorAll('.study-program-question')];
+      const part = item.querySelector('.study-program-number').textContent;
+      questions.forEach((question, index) => {
+        // A anotação antiga de Joias continua abaixo da última pergunta.
+        if (jewels && index === questions.length - 1) {
+          question.after(createJewelComment(study));
+        } else {
+          const key = ['pe-pergunta-v1', study.weekOf || study.url, part, index, question.textContent].join(':');
+          question.after(createProgramComment(key, 'midweek-question-' + part + '-' + index));
+        }
+      });
+      if (jewels && !questions.length) body.append(createJewelComment(study));
+      if (item.closest('.study-program-section--life') &&
                  /^\d/.test(item.querySelector('.study-program-number')?.textContent || '')) {
         const number = Number(item.querySelector('.study-program-number')?.textContent);
         const videos = Array.isArray(study.lifeVideos) ? study.lifeVideos

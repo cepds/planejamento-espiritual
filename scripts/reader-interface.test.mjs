@@ -51,7 +51,7 @@ test('agenda no canto permite eventos e mantém dados do formato anterior', () =
 });
 
 test('versões do cache acompanham CSS e JS da página', () => {
-  for (const file of ['reader.js?v=32', 'reader.css?v=45', 'public-events.js?v=12', 'event-programs.js?v=2']) {
+  for (const file of ['reader.js?v=33', 'reader.css?v=46', 'public-events.js?v=12', 'event-programs.js?v=2']) {
     assert.ok(html.includes(file));
     assert.ok(worker.includes(file));
   }
@@ -186,7 +186,9 @@ test('joias espirituais tem comentario autoexpansivel restrito ao meio de semana
   assert.match(reader, /midweek-jewels-comment/);
   assert.match(reader, /body\.append\(createJewelComment\(study\)\)/);
   assert.match(reader, /resizeWatchtowerComment\(field\)/);
-  assert.match(reader, /localStorage\.setItem\(jewelCommentKey\(study\), field\.value\)/);
+  assert.match(reader, /createProgramComment\(jewelCommentKey\(study\)/);
+  assert.match(reader, /question\.after\(createProgramComment/);
+  assert.match(reader, /localStorage\.setItem\(key, field\.value\)/);
   assert.match(css, /\.study-jewels-comment/);
 });
 
@@ -210,7 +212,7 @@ test('cada pergunta do estudo de congregação recebe card de comentário logo a
   const begin = reader.indexOf('function createCongregationReading(study, referenceText)');
   const end = reader.indexOf('function resizeVisibleMidweekComments()', begin);
   const section = reader.slice(begin, end);
-  const question = section.indexOf("section.append(studyEl('p', 'congregation-content-question', block.text))");
+  const question = section.indexOf("section.append(studyEl('p', 'congregation-content-question', questionText))");
   const comment = section.indexOf('section.append(createCongregationComment(study, chapter, questionIndex))', question);
   assert.ok(question >= 0 && comment > question);
   assert.match(reader, /function congregationCommentKey\(study, chapter, questionIndex\)/);
@@ -600,7 +602,7 @@ test('nova lateral premium preserva rotas e exibe o ícone aprovado', async () =
   const svg = await read('icons/planejamento-espiritual.svg');
   assert.match(svg, /<svg/);
   assert.match(svg, /Planejamento Espiritual/);
-  assert.match(worker, /v64-recapitulacao/);
+  assert.match(worker, /v65-apostila/);
   assert.match(worker, /\/icons\/pe-cobre\.png/);
 });
 
@@ -662,7 +664,7 @@ test('A Sentinela tem pré-carregamento semanal e vira na segunda sem depender d
   assert.match(reader,/renderWatchtowerOnly\(incoming\)/);
   assert.match(updater,/watchtowerNext = await getWatchtowerStudy\(followingMonday\)/);
   assert.match(updater,/watchtower, watchtowerNext, covers/);
-  assert.match(html,/reader\.js\?v=32/);
+  assert.match(html,/reader\.js\?v=33/);
 });
 
 test('próximo evento permanece em Hoje e agenda completa na nova aba',()=>{const today=html.slice(html.indexOf('data-reader-page="today"'),html.indexOf('data-reader-page="meetings"'));assert.match(today,/id="event-next"/);assert.match(today,/href="#events"/);assert.match(html,/id="agenda-events-list"/);assert.match(html,/id="event-list"/);assert.match(events,/renderDashboard\(upcomingEvents\(ordered\)\)/);});

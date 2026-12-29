@@ -22,16 +22,16 @@ function parseCongregationReference(raw) {
   const first = Number(match[2]);
   if (!first || first > 999) return null;
   const chapters = [first];
-  const tail = match[3];
-  const continued = tail.match(/^\s*(?:-|–|—|a|e|,|&)\s*(\d{1,3})(?=\s|$|[.;)])/i);
-  if (continued) {
-    const second = Number(continued[1]);
-    if (second && second !== first) {
-      if (/^\s*(?:-|–|—|a)(?=\s*\d)/i.test(tail.trim()) && second > first) {
-        // A range like "16–17" includes every chapter in the range.
-        for (let n = first + 1; n <= second && chapters.length < 5; n++) chapters.push(n);
-      } else chapters.push(second);
-    }
+  let tail = match[3];
+  while (chapters.length < 5) {
+    const continued = tail.match(/^\s*([-–—ae,&])\s*(\d{1,3})(?=\s|$|[.,;)])/i);
+    if (!continued) break;
+    const next = Number(continued[2]);
+    const previous = chapters[chapters.length - 1];
+    if (!next || next <= previous) break;
+    const start = /^[-–—a]$/i.test(continued[1]) ? previous + 1 : next;
+    for (let n = start; n <= next && chapters.length < 5; n++) chapters.push(n);
+    tail = tail.slice(continued[0].length);
   }
   return { bookCode, chapters, reference: text };
 }
