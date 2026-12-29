@@ -103,3 +103,18 @@ test('inclui pergunta da seção Para considerar e remove Sua resposta da fonte 
   assert.equal(questions[2].text, '3. Em que sentido? (Juí. 5:7)');
   assert.equal(questions[3].text, 'Por que precisou de coragem?');
 });
+
+test('a referência da apostila traz introdução, linha do tempo e capítulo na ordem',async()=>{
+  for(const ref of ['wcg introdução da seção 2, linha do tempo e capítulo22','wcg introdução da seção 2, linha do tempo e cap. 22']) {
+    const data=await loadCongregationStudy(ref,'',async url=>{
+      const id=url.split('=').pop();
+      const name=id.endsWith('63')?'SEÇÃO 2':id.endsWith('64')?'':'22 JONATÃ';
+      const title=id.endsWith('64')?'Seção 2: Linha do tempo':'Leitura';
+      return {ok:true,url,text:async()=>'<div id="mid'+id+'"><header><p class="contextTtl">'+name+'</p><h1>'+title+'</h1></header><div class="bodyTxt"><p>Texto</p><div class="stdPullQuote"><p>Destaque</p></div><h2>Para considerar:</h2><p>Pergunta?</p><figure><span data-zoom="https://cms-imgp.jw-cdn.org/img/test.jpg"></span></figure><h2>Aprenda mais</h2><p>Extra</p></div></div>'};
+    });
+    assert.deepEqual(data.supplements.map(p=>p.label),['Introdução da seção 2','Linha do tempo']);
+    assert.ok(data.supplements.every(p=>p.content.length));
+    assert.equal(data.chapters[0].name,'JONATÃ');
+    assert.deepEqual(data.chapters[0].content.map(b=>b.kind),['paragraph','highlight','heading','question','image']);
+  }
+});

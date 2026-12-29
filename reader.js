@@ -542,7 +542,7 @@
   // Um único painel recolhível comporta um ou mais capítulos da publicação indicada.
   function createCongregationReading(study, referenceText) {
     const data = study.congregationStudy;
-    const chapters = Array.isArray(data?.chapters) ? data.chapters : [];
+    const chapters = [...(data?.supplements || []), ...(data?.chapters || [])];
     const accordion = studyEl('details', 'congregation-accordion');
     const toggle = studyEl('summary', 'congregation-toggle');
     const heading = studyEl('span', 'congregation-toggle-heading', 'Abrir estudo bíblico de congregação');
@@ -569,12 +569,12 @@
     } else {
       const count = chapters.length;
       panel.append(studyEl('p', 'congregation-chapter-count',
-        count === 1 ? '1 capítulo nesta reunião' : count + ' capítulos nesta reunião'));
+        count === 1 ? '1 capítulo nesta reunião' : count + ' leituras nesta reunião'));
       if (count > 1) {
         const shortcuts = studyEl('nav', 'chapter-shortcuts');
-        shortcuts.setAttribute('aria-label', 'Ir para o capítulo');
+        shortcuts.setAttribute('aria-label', 'Ir para a leitura');
         for (const chapter of chapters) {
-          const button = studyEl('button', '', 'Cap. ' + chapter.number);
+          const button = studyEl('button', '', chapter.label || 'Cap. ' + chapter.number);
           button.type = 'button';
           button.addEventListener('click', () => {
             const destination = panel.querySelectorAll('.congregation-chapter')[chapters.indexOf(chapter)];
@@ -589,24 +589,64 @@
         let questionIndex = 0;
         const section = studyEl('section', 'congregation-chapter');
         section.tabIndex = -1;
-        section.append(studyEl('span', 'congregation-chapter-label', 'Capítulo ' + chapter.number));
+        section.append(studyEl('span', 'congregation-chapter-label', chapter.label || 'Capítulo ' + chapter.number));
+        if (chapter.name) section.append(studyEl('strong','wcg-person',chapter.name));
         section.append(studyEl('h5', 'congregation-chapter-title', chapter.title || ('Capítulo ' + chapter.number)));
         const blocks = Array.isArray(chapter.content) ? chapter.content : [];
+        const pictures = blocks.filter(b => b.kind === 'image' && officialUrl(b.url));
+        const urls = pictures.map(b => officialUrl(b.url));
+        function makeFigure(block) {
+          const position = pictures.indexOf(block);
+          if (position < 0) return null;
+          const figure = studyIllustration(urls, position, chapter.title, block.alt || block.text, block.text);
+          figure.classList.add('wcg-figure');
+          if (block.credit) figure.append(studyEl('small','wcg-credit',block.credit));
+          return figure;
+        }
         if (blocks.length) {
-          for (const block of blocks) {
+          for (let i=0;i<blocks.length;i++) {
+            const block = blocks[i];
             if (!block || typeof block.text !== 'string') continue;
-            if (block.kind === 'heading') {
+            if (block.kind === 'heading' && /^Aprenda mais/i.test(block.text)) break;
+            if (block.kind === 'image') {
+              const figure = makeFigure(block);
+              if (figure) section.append(figure);
+            } else if (block.kind === 'highlight') {
+              section.append(studyEl('aside', 'wcg-highlight', block.text));
+            } else if (block.kind === 'note') {
+              section.append(studyEl('p', 'wcg-note', block.text));
+            } else if (block.kind === 'table') {
+              const table = studyEl('table','wcg-table');
+              for (const [i,cells] of block.rows.entries()) {
+                const row = studyEl('tr');
+                for (const cell of cells) row.append(studyEl(i ? 'td' : 'th','',cell));
+                table.append(row);
+              }
+              section.append(table);
+            } else if (block.kind === 'heading') {
               section.append(studyEl('h6', 'congregation-content-heading', block.text));
             } else if (block.kind === 'question') {
               questionIndex += 1;
               const questionText = block.text.replace(/\s+(?:[A-Z] )?Sua resposta(?:\s+.*)?$/iu, '').trim();
               section.append(studyEl('p', 'congregation-content-question', questionText));
-              // Cada pergunta tem seu próprio comentário imediatamente abaixo.
+              if (blocks[i+1]?.kind === 'image') {
+                const figure = makeFigure(blocks[++i]);
+                if (figure) section.append(figure);
+              }
               section.append(createCongregationComment(study, chapter, questionIndex));
               const caption = block.text.slice(questionText.length).replace(/^\s*(?:[A-Z] )?Sua resposta\s*/i, '').trim();
               if (caption) section.append(studyEl('p', 'study-image-caption', caption));
             } else {
-              section.append(studyEl('p', 'congregation-content-paragraph', block.text));
+              const paragraph = studyEl('p', 'congregation-content-paragraph');
+              let rest = block.text;
+              for (const mark of block.emphasis || []) {
+                const at = rest.indexOf(mark.text);
+                if (at < 0) continue;
+                paragraph.append(rest.slice(0,at), studyEl(mark.tag === 'em' ? 'em' : 'strong','',mark.text));
+                rest = rest.slice(at + mark.text.length);
+              }
+              paragraph.append(rest);
+              section.append(paragraph);
             }
           }
         } else {
@@ -615,7 +655,7 @@
         }
         const source = officialUrl(chapter.url);
         if (source) {
-          const link = studyEl('a', 'congregation-source', 'Ler capítulo na publicação oficial ↗');
+          const link = studyEl('a', 'congregation-source', chapter.label ? 'Abrir esta leitura no JW.org ↗' : 'Ler capítulo na publicação oficial ↗');
           link.href = source;
           link.target = '_blank';
           link.rel = 'noopener noreferrer';

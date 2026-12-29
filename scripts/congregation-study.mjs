@@ -16,7 +16,9 @@ const VERIFIED_WCG_CHAPTERS = {
 
 function parseCongregationReference(raw) {
   const text = String(raw || '').replace(/\s+/g, ' ').trim();
-  const match = text.match(/\b([a-z]{2,8})\s+cap(?:[íi]tulos?|s)?\.?\s*(\d{1,3})(.*)$/i);
+  const section = text.match(/\bwcg\s+introdu[çc][ãa]o\s+da\s+se[çc][ãa]o\s*(\d+)/i);
+  const normalized = section ? text.replace(/^.*?(?=cap(?:[íi]tulos?|s)?\.?\s*\d)/i,'wcg ') : text;
+  const match = normalized.match(/\b([a-z]{2,8})\s+cap(?:[íi]tulos?|s)?\.?\s*(\d{1,3})(.*)$/i);
   if (!match) return null;
   const bookCode = match[1].toLowerCase();
   const first = Number(match[2]);
@@ -33,7 +35,7 @@ function parseCongregationReference(raw) {
     for (let n = start; n <= next && chapters.length < 5; n++) chapters.push(n);
     tail = tail.slice(continued[0].length);
   }
-  return { bookCode, chapters, reference: text };
+  return { bookCode, chapters, reference: text, section:section ? Number(section[1]) : null, timeline:/linha do tempo/i.test(text) };
 }
 
 function decodeHtmlText(value) {
@@ -71,42 +73,73 @@ function extractElementByClass(html, className) {
   return '';
 }
 
+function wcgBlocks(html) {
+  const header = html.match(/<header>([\s\S]*?)<\/header>/i)?.[1] || '';
+  const body = extractElementByClass(html, 'bodyTxt') ||
+    extractElementByClass(html, 'document') || extractElementByClass(html, 'article');
+  const content = [];
+  const name = decodeHtmlText(header.match(/<p\b[^>]*contextTtl[^>]*>([\s\S]*?)<\/p>/i)?.[1])
+    .replace(/^\d+\s*/, '');
+  const title = decodeHtmlText(html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1]);
+  const figures = [...header.matchAll(/<figure\b[^>]*>[\s\S]*?<\/figure>/gi)].map(m=>m[0]).join('');
+  const source = (figures + body).replace(/<li\b[^>]*>\s*(?!\s*<)([^<]+)<\/li>/gi,'<p>$1</p>');
+  let questions = false;
+  for (const match of source.matchAll(/<(figure|table|p|h[1-6])\b[^>]*>([\s\S]*?)<\/\1>/gi)) {
+    const [raw, tag, inner] = match;
+    if (tag === 'figure') {
+      const url = inner.match(/data-zoom="(https:\/\/cms-imgp\.jw-cdn\.org\/img\/[^"]+)"/i)?.[1] ||
+        inner.match(/data-img-size-lg="(https:\/\/cms-imgp\.jw-cdn\.org\/img\/[^"]+)"/i)?.[1];
+      if (!url || /suppressZoom/.test(inner)) continue;
+      const alt = decodeHtmlText(inner.match(/\balt="([^"]*)"/i)?.[1]);
+      const caption = decodeHtmlText(inner.match(/<figcaption[^>]*>([\s\S]*?)<\/figcaption>/i)?.[1]).replace(/\s+:/g,':').replace(/(\d)\s+\.(\d)/g,'$1.$2');
+      const credit = decodeHtmlText(inner.match(/<p\b[^>]*imgCredit[^>]*>([\s\S]*?)<\/p>/i)?.[1]);
+      content.push({kind:'image',text:caption,alt,credit,url});
+      continue;
+    }
+    if (tag === 'table') {
+      const rows = [...inner.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)].map(row =>
+        [...row[1].matchAll(/<t[hd]\b[^>]*>([\s\S]*?)<\/t[hd]>/gi)].map(cell=>decodeHtmlText(cell[1].replace(/<a\b[^>]*class="fn"[^>]*>(.*?)<\/a>/gi,' [$1]'))));
+      if (rows.length) content.push({kind:'table',text:'',rows});
+      continue;
+    }
+    const text = decodeHtmlText(inner).replace(/\s+(?:[A-Z]\s+)?Sua resposta(?:\s+Imagem\s+[A-Z])?\s*$/i, '').trim();
+    if (!text || /^(Sua resposta|REPRODUZIR|Compartilhar|Edição impressa)$/i.test(text)) continue;
+    let kind = 'paragraph';
+    if (/^h/i.test(tag)) {
+      if (/^Aprenda mais\b/i.test(text)) break;
+      kind = 'heading';
+      questions = /^(Para considerar|Analise mais a fundo|Medite no que aprendeu|Pense no quadro completo)/i.test(text);
+    } else if (/stdPullQuote[^>]*>\s*$/i.test(source.slice(Math.max(0,match.index-600),match.index))) {
+      kind = 'highlight';
+    } else if (text.includes('?') && (questions || /^\d{1,2}\.\s/.test(text))) kind = 'question';
+    const emphasis = [...inner.matchAll(/<(strong|em)\b[^>]*>([\s\S]*?)<\/\1>/gi)]
+      .map(m=>({tag:m[1],text:decodeHtmlText(m[2])})).filter(m=>m.text && text.includes(m.text));
+    content.push({kind,text,...(kind==='paragraph' && emphasis.length ? {emphasis} : {})});
+  }
+  for (const note of extractElementByClass(html,'groupFootnote').matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi)) {
+    content.push({kind:'note',text:decodeHtmlText(note[1])});
+  }
+  return {name,title,content,sourceNumber:Number(decodeHtmlText(header.match(/<p\b[^>]*contextTtl[^>]*>([\s\S]*?)<\/p>/i)?.[1]).match(/^\d+/)?.[0]) || null};
+}
+
 function extractWolChapter(html, bookCode, number, url) {
   const entire = decodeHtmlText(html);
   if (bookCode !== 'wcg' ||
       !new RegExp('\\bwcg\\s+cap\\.?\\s*' + number + '\\b', 'i').test(entire)) return null;
-  const body = extractElementByClass(html, 'bodyTxt') ||
-    extractElementByClass(html, 'document') ||
-    extractElementByClass(html, 'article');
-  if (!body) return null;
-  const chapters = [];
-  const blocks = /<(p|h[1-4]|li)\b[^>]*>([\s\S]*?)<\/\1>/gi;
-  let block;
-  let inQuestionSection = false;
-  while ((block = blocks.exec(body))) {
-    const content = decodeHtmlText(block[2]);
-    if (!content || /^(?:Sua resposta|REPRODUZIR|Edição impressa|Compartilhar)$/i.test(content)) continue;
-    if (content.length > 10000) continue;
-    let kind;
-    if (/^h/i.test(block[1])) {
-      kind = 'heading';
-      inQuestionSection = /^(?:Para considerar|Analise mais a fundo|Medite no que aprendeu|Pense no quadro completo):?$/i.test(content);
-    } else {
-      const hasQuestion = /\?/.test(content) && content.length < 700;
-      const questionFormat = block[1] === 'li' || /^\d{1,2}\.\s/.test(content);
-      kind = hasQuestion && (questionFormat || inQuestionSection) ? 'question' : 'paragraph';
-    }
-    if (!chapters.length || chapters[chapters.length - 1].text !== content) {
-      const cleaned = kind === 'question'
-        ? content.replace(/\s+(?:[A-Z]\s+)?Sua resposta(?:\s+Imagem\s+[A-Z])?\s*$/i, '').trim()
-        : content;
-      chapters.push({ kind, text: cleaned });
-    }
-    if (chapters.length >= 180) break;
-  }
-  const title = decodeHtmlText(html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1]);
-  if (chapters.length < 5 || !title || chapters.every(item => item.kind === 'heading')) return null;
-  return { number, title, url, content: chapters };
+  const parsed = wcgBlocks(html);
+  if (!parsed.title || parsed.content.length < 5 || !parsed.content.some(b=>b.kind==='paragraph')) return null;
+  return {number,url,...parsed};
+}
+
+async function illustratedPage(id, fetchPage) {
+  const url = 'https://www.jw.org/finder?wtlocale=T&docid=' + id;
+  try {
+    const response = await fetchPage(url, {signal:AbortSignal.timeout(18000)});
+    if (!response.ok) return null;
+    const html = await response.text();
+    if (!html.includes('mid'+id) || !html.includes('bodyTxt')) return null;
+    return {...wcgBlocks(html),url:response.url || url};
+  } catch { return null; }
 }
 
 async function loadCongregationStudy(raw, fallbackUrl, fetchPage = fetch) {
@@ -114,6 +147,25 @@ async function loadCongregationStudy(raw, fallbackUrl, fetchPage = fetch) {
   if (!reference) return null;
   const supported = reference.bookCode === 'wcg';
   const collection = supported ? WC_G_BOOK : null;
+  const supplements = [];
+  if (supported && reference.section >= 1 && reference.section <= 3) {
+    const section = reference.section;
+    for (const timeline of reference.timeline ? [false,true] : [false]) {
+      const url = 'https://wol.jw.org/pt/wol/d/r5/lp-t/' + (1102025959 + 2*section + Number(timeline));
+      const label = timeline ? 'Linha do tempo' : 'Introdução da seção ' + section;
+      const part = {label,number:'section-'+section+(timeline?'-time':''),url,title:label,content:[]};
+      try {
+        const parsed = await illustratedPage(url.split('/').pop(), fetchPage);
+        if (parsed) {
+          if (new RegExp('seção\\s*'+section+'\\b','i').test(parsed.name+' '+parsed.title) &&
+              /linha do tempo/i.test(parsed.title) === timeline && parsed.content.length) {
+            Object.assign(part,parsed,{name:''});
+          }
+        }
+      } catch (error) { console.warn(label,error.message); }
+      supplements.push(part);
+    }
+  }
   const chapters = [];
   for (const number of reference.chapters) {
     const known = supported ? VERIFIED_WCG_CHAPTERS[number] : null;
@@ -123,6 +175,11 @@ async function loadCongregationStudy(raw, fallbackUrl, fetchPage = fetch) {
       content: []
     };
     if (supported && number >= 1 && number <= 54) {
+      const page = await illustratedPage(1102025900 + number,fetchPage);
+      if (page?.title && page.sourceNumber === number && page.name && page.content.length >= 5 && page.content.some(b=>b.kind==='paragraph')) {
+        chapters.push({number,...page});
+        continue;
+      }
       const wolUrl = 'https://wol.jw.org/pt/wol/d/r5/lp-t/' + (1102025900 + number);
       try {
         const response = await fetchPage(wolUrl, { signal: AbortSignal.timeout(17000) });
@@ -143,7 +200,7 @@ async function loadCongregationStudy(raw, fallbackUrl, fetchPage = fetch) {
     chapters.push(fallback);
   }
   return {
-    bookCode: reference.bookCode,
+    supplements, bookCode: reference.bookCode,
     reference: reference.reference,
     bookTitle: collection || ('Publicação ' + reference.bookCode),
     chapters,
@@ -153,3 +210,4 @@ async function loadCongregationStudy(raw, fallbackUrl, fetchPage = fetch) {
 }
 
 export { parseCongregationReference, extractWolChapter, loadCongregationStudy };
+

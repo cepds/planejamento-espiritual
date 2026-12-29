@@ -3666,3 +3666,35 @@ body .app .main .page[data-reader-page="today"] .today-feature-card:is(:hover,:f
   #planner .agenda-event-date {width:50px}
 }
 
+
+/* Ande Corajosamente com Deus */
+#midweek-content .congregation-chapter {display:flow-root}
+#midweek-content .wcg-person {
+  display:block;margin:10px 0 4px;color:var(--copper);
+  font:700 clamp(1.6rem,3.5vw,2.35rem)/1.12 var(--ui);letter-spacing:.055em;
+}
+#midweek-content .congregation-chapter-title {
+  margin:8px 0 22px;font:600 clamp(1.4rem,2.7vw,2rem)/1.22 var(--book);
+  color:var(--text);text-wrap:balance;
+}
+#midweek-content .congregation-content-paragraph {
+  font:400 1.08rem/1.73 var(--ui);color:var(--text);margin:0 0 17px;
+}
+#midweek-content .wcg-highlight {
+  color:var(--copper);font:700 1.18rem/1.48 var(--ui);
+  float:left;width:42%;margin:0 22px 12px 0;text-wrap:pretty;
+}
+#midweek-content .wcg-figure {clear:both;margin:18px auto;width:100%;max-width:100%;background:none}
+#midweek-content .wcg-figure .study-inline-image {display:block;width:100%;border-radius:12px;overflow:hidden;background:none;padding:0}
+#midweek-content .wcg-figure img {display:block;width:100%;height:auto;max-height:none;object-fit:contain}
+#midweek-content .wcg-figure figcaption {font:500 .94rem/1.45 var(--ui);margin-top:9px;color:var(--text)}
+#midweek-content :is(.wcg-credit,.wcg-note) {display:block;font:400 .82rem/1.5 var(--ui);color:var(--secondary);margin:6px 0}
+#midweek-content .congregation-content-question + .wcg-figure {margin:0;padding:0 12px 12px;background:#213e49;border-inline:1px solid #365965}
+#midweek-content .wcg-figure + .congregation-comment-box {margin:0 0 20px;border-radius:0 0 13px 13px}
+#midweek-content .wcg-table {width:100%;border-collapse:collapse;table-layout:fixed;margin:14px 0;font-size:.94rem}
+#midweek-content .wcg-table :is(th,td){text-align:left;padding:9px 5px;border-bottom:1px solid #35505b;overflow-wrap:anywhere}
+#midweek-content .wcg-table th {color:var(--copper)}
+@media(max-width:680px) {
+  #midweek-content .wcg-highlight {float:none;width:auto;margin:20px 0;padding-left:14px;border-left:3px solid var(--copper)}
+  #midweek-content .congregation-content-paragraph {font-size:1.03rem}
+}
