@@ -3698,3 +3698,14 @@ body .app .main .page[data-reader-page="today"] .today-feature-card:is(:hover,:f
   #midweek-content .wcg-highlight {float:none;width:auto;margin:20px 0;padding-left:14px;border-left:3px solid var(--copper)}
   #midweek-content .congregation-content-paragraph {font-size:1.03rem}
 }
+
+#midweek-content .life-video-poster {
+  display:block;position:relative;margin:14px 0 10px;border-radius:12px;overflow:hidden;
+}
+#midweek-content .life-video-poster img {display:block;width:100%;height:auto}
+#midweek-content .life-video-poster::after {
+  content:"";position:absolute;inset:0;margin:auto;width:48px;height:48px;border-radius:50%;
+  background:#0d202ade center/22px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ffb27e' d='M6 3L21 12 6 21Z'/%3E%3C/svg%3E");
+  border:1px solid #ffffff66;
+}
+#midweek-content .life-video-poster:hover::after {background-color:#0d202a;border-color:var(--copper)}

@@ -67,3 +67,44 @@ function extractLifeVideoDiscussions(fullText, sourceUrl) {
 }
 
 export { extractLifeVideoDiscussions, videoTitleFromInstruction, isVideoInstruction };
+
+// Associa somente vídeos da apostila da semana com título confirmado.
+export async function addLifeVideoPosters(videos, meetingUrl, request = fetch) {
+  if (!videos.length) return;
+  const read = async url => {
+    const response = await request(url, {signal:AbortSignal.timeout(8000)});
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    return response;
+  };
+  const ids = new Set();
+  try {
+    const calendar = await (await read(meetingUrl)).text();
+    const doc = calendar.match(/pub-mwb\s+docId-(\d+)\b/i)?.[1];
+    if (doc) {
+      const page = await (await read('https://www.jw.org/finder?wtlocale=T&docid=' + doc)).text();
+      for (const match of page.matchAll(/[?&]lank=(pub-[\w-]+_VIDEO)\b/g)) ids.add(match[1]);
+    }
+  } catch (error) { console.warn('Apostila de vídeos:',error.message); }
+  for (const video of videos) {
+    const known = video.videoUrl?.match(/lank=(pub-[\w-]+_VIDEO)\b/)?.[1];
+    if (known) ids.add(known);
+  }
+  const key = s => normalizeVideoTitle(s).replace(/[^a-z0-9]/g,'');
+  const results = await Promise.all([...ids].slice(0,12).map(async id => {
+    try {
+      const response = await read('https://b.jw-cdn.org/apis/mediator/v1/media-items/T/' + id);
+      const item = (await response.json()).media?.[0];
+      if (item?.title) return {id,item};
+    } catch (error) { console.warn('Capa do vídeo:',error.message); }
+  }));
+  for (const video of videos) {
+    const matches = results.filter(r => r && key(video.videoTitle) && key(r.item.title) === key(video.videoTitle));
+    if (matches.length !== 1) continue;
+    const {id,item} = matches[0];
+    const images = item.images || {};
+    const poster = [images.wss?.lg,images.lsr?.lg,images.wss?.sm,images.lsr?.sm,images.sqr?.lg]
+      .find(url => /^https:\/\/cms-imgp\.jw-cdn\.org\/img\//.test(url));
+    video.videoUrl = 'https://www.jw.org/open?lank=' + id + '&wtlocale=T';
+    if (poster) video.posterUrl = poster;
+  }
+}

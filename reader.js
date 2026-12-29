@@ -725,6 +725,22 @@
     if (video.videoTitle) card.append(studyEl('h5', 'life-video-title', video.videoTitle));
     const directVideoUrl = officialUrl(video.videoUrl);
     const sourceUrl = officialUrl(video.sourceUrl || study.url);
+    const poster = officialUrl(video.posterUrl);
+    if (poster && directVideoUrl) {
+      const preview = studyEl('a', 'life-video-poster');
+      preview.href = directVideoUrl;
+      preview.target = '_blank';
+      preview.rel = 'noopener noreferrer';
+      preview.setAttribute('aria-label', 'Assistir no JW.org: ' + (video.videoTitle || 'Vídeo da programação'));
+      const image = studyEl('img');
+      image.alt = '';
+      image.loading = 'lazy';
+      image.decoding = 'async';
+      image.addEventListener('error', () => preview.remove(), {once:true});
+      image.src = poster;
+      preview.append(image);
+      card.append(preview);
+    }
     if (directVideoUrl || sourceUrl) {
       const link = studyEl('a', 'life-video-link',
         directVideoUrl ? 'Assistir no JW.org ↗' : 'Consultar vídeo na programação oficial ↗');
