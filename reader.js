@@ -27,6 +27,8 @@
     const page = meetingsRoute ? 'meetings' : Object.hasOwn(pageTitles, requested) ? requested : 'today';
     // O visual neutro de leitura aplica-se apenas às reuniões.
     document.body.classList.toggle('meetings-reading-theme', page === 'meetings');
+    document.body.classList.toggle('today-landscape', page === 'today');
+    if (page === 'today') updateTodayAtmosphere();
     for (const item of pages) item.hidden = item.dataset.readerPage !== page;
     for (const link of navItems) {
       if (link.dataset.readerLink === page) link.setAttribute('aria-current', 'page');
@@ -1156,7 +1158,27 @@
     }
   }
 
+  function todayAtmosphere(now = new Date()) {
+    const hour = Number(new Intl.DateTimeFormat('pt-BR', {
+      timeZone: 'America/Sao_Paulo', hour: '2-digit', hourCycle: 'h23'
+    }).format(now));
+    return {
+      scene: hour >= 6 && hour < 18 ? 'day' : 'night',
+      greeting: hour >= 6 && hour < 12 ? 'Bom dia!' : hour >= 12 && hour < 18 ? 'Boa tarde!' : 'Boa noite!'
+    };
+  }
+
+  function updateTodayAtmosphere(now = new Date()) {
+    const atmosphere = todayAtmosphere(now);
+    document.body.dataset.todayScene = atmosphere.scene;
+    setText('#today-greeting', atmosphere.greeting);
+    setText('#today-greeting-date', new Intl.DateTimeFormat('pt-BR', {
+      timeZone: 'America/Sao_Paulo', weekday: 'long', day: 'numeric', month: 'long'
+    }).format(now));
+  }
+
   function checkDailyDate() {
+    updateTodayAtmosphere();
     const today = brazilDay();
     if (!latestContent) return;
     if (displayedBrazilDay !== today || displayedWatchtowerWeek !== watchtowerWeek(today)) {
