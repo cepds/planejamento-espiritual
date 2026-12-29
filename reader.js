@@ -270,7 +270,7 @@
           }
         }
       }
-      setText('#watchtower-comment-status', 'Seus comentários ficam salvos apenas neste navegador.');
+      setText('#watchtower-comment-status', '');
     } catch (error) {
       console.warn('Não foi possível ler os comentários locais:', error);
       setText('#watchtower-comment-status', 'Não foi possível carregar comentários salvos neste navegador.');
@@ -282,7 +282,7 @@
     else delete currentWatchtowerComments[number];
     try {
       localStorage.setItem(currentWatchtowerCommentKey, JSON.stringify(currentWatchtowerComments));
-      setText('#watchtower-comment-status', 'Comentários salvos neste navegador.');
+      setText('#watchtower-comment-status', '');
     } catch (error) {
       console.warn('Não foi possível salvar o comentário:', error);
       setText('#watchtower-comment-status', 'Não foi possível salvar. Copie seu comentário antes de sair desta página.');
@@ -474,7 +474,7 @@
     label.htmlFor = field.id;
     try {
       field.value = localStorage.getItem(key) || '';
-      status.textContent = field.value ? 'Salvo neste navegador.' : '';
+      status.textContent = '';
     } catch (error) {
       console.warn('Comentário da reunião indisponível:', error);
       status.textContent = 'Não foi possível recuperar o comentário deste navegador.';
@@ -484,7 +484,7 @@
       try {
         if (field.value.trim()) localStorage.setItem(key, field.value);
         else localStorage.removeItem(key);
-        status.textContent = field.value.trim() ? 'Salvo neste navegador.' : '';
+        status.textContent = '';
       } catch (error) {
         console.warn('Falha ao guardar comentário da reunião:', error);
         status.textContent = 'Não foi possível salvar. Copie o comentário antes de sair.';
@@ -519,7 +519,7 @@
     const key = congregationCommentKey(study, chapter, questionIndex);
     try {
       field.value = localStorage.getItem(key) || '';
-      status.textContent = field.value ? 'Salvo neste navegador.' : '';
+      status.textContent = '';
     } catch (error) {
       console.warn('Não foi possível ler o comentário do estudo bíblico:', error);
       status.textContent = 'Não foi possível ler o comentário salvo.';
@@ -529,7 +529,7 @@
       try {
         if (field.value.trim()) localStorage.setItem(key, field.value);
         else localStorage.removeItem(key);
-        status.textContent = field.value.trim() ? 'Salvo neste navegador.' : '';
+        status.textContent = '';
       } catch (error) {
         console.warn('Falha ao salvar comentário de congregação:', error);
         status.textContent = 'Não foi possível salvar. Copie seu comentário antes de sair.';
@@ -659,7 +659,7 @@
     const key = lifeVideoCommentKey(study, video, videoIndex, questionIndex);
     try {
       field.value = localStorage.getItem(key) || '';
-      status.textContent = field.value ? 'Salvo neste navegador.' : '';
+      status.textContent = '';
     } catch (error) {
       console.warn('Falha ao recuperar comentário do vídeo:', error);
       status.textContent = 'Não foi possível recuperar o comentário.';
@@ -669,7 +669,7 @@
       try {
         if (field.value.trim()) localStorage.setItem(key, field.value);
         else localStorage.removeItem(key);
-        status.textContent = field.value.trim() ? 'Salvo neste navegador.' : '';
+        status.textContent = '';
       } catch (error) {
         console.warn('Falha ao salvar comentário do vídeo:', error);
         status.textContent = 'Não foi possível salvar. Copie seu texto antes de sair.';
@@ -1204,9 +1204,6 @@
           JSON.stringify(incoming.midweekStudy) !== JSON.stringify(previous?.midweekStudy) ||
           JSON.stringify(incoming.meetingExceptions) !== JSON.stringify(previous?.meetingExceptions)) renderMidweekOnly(incoming);
       if (displayedFamilyWeek !== familyTarget(brazilDay())) renderFamilyOnly(incoming);
-      setText('#content-updated', incoming.updatedAt
-        ? 'Conteúdo atualizado: ' + new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' }).format(new Date(incoming.updatedAt))
-        : 'Data de atualização não informada.');
     } catch (error) {
       console.warn('Não foi possível atualizar o texto diário neste momento:', error);
     }
@@ -1282,9 +1279,6 @@
     renderWatchtowerOnly(content);
     renderFamilyOnly(content);
 
-    setText('#content-updated', content.updatedAt
-      ? 'Conteúdo atualizado: ' + new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' }).format(new Date(content.updatedAt))
-      : 'Data de atualização não informada.');
   }
 
   async function load() {

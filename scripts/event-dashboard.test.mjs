@@ -53,6 +53,7 @@ function runWithDocs(documents, useOfficial = false) {
       }}}};
     },
     doc(id){return {
+      set:async record=>recorded.updated.push({id,record}),
       delete:async()=>{recorded.deleted.push(id)},
       update:async record=>{recorded.updated.push({id,record})}
     }},
@@ -74,12 +75,12 @@ test('Agenda exibe apenas cards ilustrados com os eventos reais e suas datas',()
     {id:'c',type:'Outro',title:'Já ocorreu',date:offsetDate(-4),location:''}
   ]);
   assert.equal(get('event-next-title').textContent,'Primeiro evento');
-  assert.equal(get('agenda-reference-panel').hidden,true,'referência oficial não duplica Assembleia agendada');
+  assert.doesNotMatch(html,/id="agenda-reference-panel"/);
   assert.equal(get('event-days').textContent,'5');
   assert.equal(get('agenda-events-list').children.length,2);
   assert.equal(get('agenda-events-list').children[0].children[1].children.at(-1).textContent,'Faltam 5 dias');
   assert.equal(get('agenda-events-list').children[0].children[2].children.length,3);
-  assert.equal(get('event-list').children.length,3,'o histórico cadastrado permanece disponível na página Eventos');
+  assert.equal(get('event-list').children.length,1,'o histórico cadastrado permanece disponível na página Eventos');
   assert.match(html, /id="event-dashboard-open"[^>]*href="#events"/);
   assert.match(html, /data-reader-page="events"/);
   get('event-next').listeners.click();
@@ -90,7 +91,7 @@ test('Agenda exibe apenas cards ilustrados com os eventos reais e suas datas',()
 
 test('Agenda sem eventos mostra estado vazio sem gráficos',()=>{
   const {get}=runWithDocs([]);
-  assert.equal(get('agenda-reference-panel').hidden,false,'referência oficial permanece acessível quando não há Assembleia');
+  assert.doesNotMatch(html,/id="agenda-reference-panel"/);
   assert.equal(get('agenda-events-list').children.length,0);
   assert.equal(get('agenda-events-empty').hidden,false);
 });
@@ -112,8 +113,8 @@ test('Celebração apresenta somente as três datas oficiais e a imagem enviada'
   if(expected.length) {
     const item=get('agenda-events-list').children[0];
     assert.equal(item.children[1].children[0].textContent,'Celebração');
-    assert.equal(item.children[2].children.length,1,'datas oficiais são somente leitura');
-    item.children[2].children[0].listeners.click();
+    assert.equal(item.children[2].children.length,3,'datas oficiais têm controles');
+    item.children[2].children[2].listeners.click();
     assert.equal(get('event-details-dialog').open,true);
     assert.equal(get('event-details-image').src,'https://cms-imgp.jw-cdn.org/img/p/500900026/univ/art/500900026_univ_cnt_1_xl.jpg');
     assert.match(get('event-details-note').textContent,/após o pôr do sol/);
@@ -122,8 +123,8 @@ test('Celebração apresenta somente as três datas oficiais e a imagem enviada'
 });
 
 test('Programa oficial da Assembleia abre completo dividido em manhã e tarde',()=>{
-  const {get}=runWithDocs([],true);
-  get('agenda-reference-view').listeners.click();
+  const {get}=runWithDocs([{id:'assembly',type:'Assembleia',date:offsetDate(1),programId:'CA-brpgm27',title:'Encontre a Mais Plena Alegria em Jeová'}],true);
+  get('agenda-events-list').children.find(row=>row.children[1].children[0].textContent==='Assembleia').children[3].listeners.click();
   assert.equal(get('event-details-dialog').open,true);
   assert.equal(get('event-details-title').textContent,'Encontre a Mais Plena Alegria em Jeová');
   assert.equal(get('event-details-scripture').textContent,'Salmo 37:4');
@@ -141,7 +142,7 @@ test('Imagem da Assembleia mantém marcação em card, detalhes e painel compact
     id:'assembly-1',type:'Assembleia',title:'Encontre a Mais Plena Alegria em Jeová',
     programId:'CA-brpgm27',date:offsetDate(3)
   }],true);
-  assert.equal(get('agenda-reference-panel').hidden,true);
+  assert.doesNotMatch(html,/id="agenda-reference-panel"/);
   const card=get('agenda-events-list').children[0];
   assert.equal(card.children[3].children[0].dataset.eventType,'Assembleia');
   assert.equal(get('event-next-image').dataset.eventType,'Assembleia');
@@ -243,4 +244,26 @@ test('Formulário da Celebração oculta capas e sempre salva fonte oficial',asy
   get('event-form-type').value='Visita';
   get('event-form-type').listeners.change();
   assert.equal(get('event-form-media-fields').hidden,false);
+});
+
+test('datas removidas ou alteradas não reaparecem como padrão',()=>{
+  const date='2027-03-22', id='official-memorial-'+date;
+  const removed=runWithDocs([{date,id,removed:true}],true);
+  const entries=h=>['agenda-events-list','event-list'].flatMap(name=>h.get(name).children);
+  assert.ok(!entries(removed).some(row=>row.children[0].dateTime===date));
+  const changed=runWithDocs([{id,date:'2027-03-23',type:'Celebração',title:'Novo horário'}],true);
+  assert.ok(!entries(changed).some(row=>row.children[0].dateTime===date));
+  assert.ok(entries(changed).some(row=>row.children[1].children[1].textContent==='Novo horário'));
+});
+
+test('encerrados ficam separados e permitem editar e excluir',async()=>{
+  const {get,recorded}=runWithDocs([{id:'passado',title:'Encontro',date:offsetDate(-1),type:'Outro'}]);
+  get('show-past').listeners.click();
+  assert.equal(get('event-all').hidden,false);
+  assert.equal(get('agenda-events-list').hidden,true);
+  const actions=get('event-list').children[0].children[2].children;
+  actions[0].listeners.click();
+  assert.equal(get('event-form-title').value,'Encontro');
+  await actions[1].listeners.click();
+  assert.deepEqual(recorded.deleted,['passado']);
 });

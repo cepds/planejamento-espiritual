@@ -51,7 +51,7 @@ test('agenda no canto permite eventos e mantém dados do formato anterior', () =
 });
 
 test('versões do cache acompanham CSS e JS da página', () => {
-  for (const file of ['reader.js?v=33', 'reader.css?v=46', 'public-events.js?v=12', 'event-programs.js?v=2']) {
+  for (const file of ['reader.js?v=34', 'reader.css?v=47', 'public-events.js?v=13', 'event-programs.js?v=2']) {
     assert.ok(html.includes(file));
     assert.ok(worker.includes(file));
   }
@@ -426,7 +426,7 @@ test('Adoração em família mantém o visual superior e apresenta somente link 
 
 test('Emergências mantém as referências e tem navegação por atalhos em cartões', () => {
   const emergencies = html.slice(html.indexOf('data-reader-page="emergencies"'),
-    html.indexOf('id="content-updated"'));
+    html.indexOf('</main>'));
   assert.match(emergencies, /class="intro emergency-intro"/);
   assert.match(emergencies, /class="quick-links emergency-links"/);
   for (const section of ['planning', 'bag', 'action', 'sources']) {
@@ -602,7 +602,7 @@ test('nova lateral premium preserva rotas e exibe o ícone aprovado', async () =
   const svg = await read('icons/planejamento-espiritual.svg');
   assert.match(svg, /<svg/);
   assert.match(svg, /Planejamento Espiritual/);
-  assert.match(worker, /v65-apostila/);
+  assert.match(worker, /v66-agenda/);
   assert.match(worker, /\/icons\/pe-cobre\.png/);
 });
 
@@ -614,7 +614,7 @@ test('Agenda suporta Assembleia, Visita e Celebração com datas e fontes oficia
     'event-talk-1-date','event-talk-1-time','event-talk-1-theme',
     'event-talk-2-date','event-talk-2-time','event-talk-2-theme',
     'event-talk-3-date','event-talk-3-time','event-talk-3-theme',
-    'event-memorial-time','agenda-reference-panel','agenda-reference-view','event-details-dialog',
+    'event-memorial-time','show-next','show-past','event-details-dialog',
     'event-details-close','event-details-program','event-details-image',
     'event-next-image','agenda-events-list']) {
     assert.match(html, new RegExp('id="' + id + '"'), id);
@@ -637,7 +637,7 @@ test('Agenda suporta Assembleia, Visita e Celebração com datas e fontes oficia
   assert.match(css, /\.agenda-reference-panel\{/);
   assert.match(css, /\.agenda-reference-panel\[hidden\]\{display:none!important\}/);
   assert.match(css, /\.agenda-event-image\[data-event-type="Assembleia"\]/);
-  assert.match(events, /getElementById\('agenda-reference-panel'\)\.hidden/);
+  assert.doesNotMatch(html, /id="agenda-reference-panel"/);
   const program = await read('event-programs.js');
   assert.match(program, /CA-brpgm27/);
   for (const date of ['2027-03-22','2028-04-09','2029-03-29']) assert.ok(program.includes(date));
@@ -664,7 +664,7 @@ test('A Sentinela tem pré-carregamento semanal e vira na segunda sem depender d
   assert.match(reader,/renderWatchtowerOnly\(incoming\)/);
   assert.match(updater,/watchtowerNext = await getWatchtowerStudy\(followingMonday\)/);
   assert.match(updater,/watchtower, watchtowerNext, covers/);
-  assert.match(html,/reader\.js\?v=33/);
+  assert.match(html,/reader\.js\?v=34/);
 });
 
 test('próximo evento permanece em Hoje e agenda completa na nova aba',()=>{const today=html.slice(html.indexOf('data-reader-page="today"'),html.indexOf('data-reader-page="meetings"'));assert.match(today,/id="event-next"/);assert.match(today,/href="#events"/);assert.match(html,/id="agenda-events-list"/);assert.match(html,/id="event-list"/);assert.match(events,/renderDashboard\(upcomingEvents\(ordered\)\)/);});

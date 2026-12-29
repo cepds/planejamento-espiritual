@@ -93,9 +93,9 @@
     }));
   }
   function allEventsWithOfficialDates() {
-    const items = sharedEvents.slice();
+    const items = sharedEvents.filter(item => !item.removed);
     for (const official of memorialEvents()) {
-      if (!items.some(item => item.type === 'Celebração' && item.date === official.date)) {
+      if (!sharedEvents.some(item => item.id === official.id) && !items.some(item => item.type === 'Celebração' && item.date === official.date)) {
         items.push(official);
       }
     }
@@ -140,7 +140,7 @@
   }
   function dashboardActions(item) {
     const actions=document.createElement('div');
-    actions.className='event-list-actions';
+    actions.className='plan-actions';
     const edit=document.createElement('button');
     edit.type='button';
     edit.textContent='Editar';
@@ -154,7 +154,10 @@
       if(!collection || !confirm('Excluir "'+titleOf(item)+'" da agenda de todos?')) return;
       remove.disabled=true;
       try {
-        await collection.doc(item.id).delete();
+        // Datas embutidas precisam de um registro de exclusão para não reaparecer.
+        if (memorialEvents().some(defaultItem => defaultItem.id === item.id)) {
+          await collection.doc(item.id).set({date:item.date, removed:true});
+        } else await collection.doc(item.id).delete();
         message('Evento excluído para todos.');
       } catch(error) {
         console.error('Erro ao excluir evento público:',error);
@@ -162,7 +165,7 @@
         message('Não foi possível excluir o evento.',true);
       }
     });
-    if (!item.official) actions.append(edit,remove);
+    actions.append(edit,remove);
     const detail = document.createElement('button');
     detail.type = 'button';
     detail.textContent = item.type === 'Assembleia' ? 'Programa' : 'Detalhes';
@@ -171,16 +174,14 @@
     return actions;
   }
   function renderDashboard(upcoming) {
-    // O painel de referência não deve duplicar uma Assembleia já cadastrada.
-    // O cadastro no Firestore não é alterado.
-    document.getElementById('agenda-reference-panel').hidden =
-      upcoming.some(item => item.type === 'Assembleia');
-    const list=document.getElementById('agenda-events-list');
+    paintList(document.getElementById('agenda-events-list'), upcoming, false);
+    document.getElementById('agenda-events-empty').hidden = pastMode || upcoming.length > 0;
+  }
+  function paintList(list, upcoming, past) {
     list.replaceChildren();
-    document.getElementById('agenda-events-empty').hidden=upcoming.length>0;
     for(const item of upcoming) {
       const row=document.createElement('li');
-      row.className='agenda-event';
+      row.className='plan-entry';
       const badge=document.createElement('time');
       badge.className='agenda-event-date';
       badge.dateTime=item.date;
@@ -199,10 +200,10 @@
       title.textContent=titleOf(item);
       const meta=document.createElement('span');
       meta.className='agenda-event-meta';
-      meta.textContent=dateLabel(item.date)+(item.dateEnd && item.dateEnd !== item.date?' a '+dateLabel(item.dateEnd):'')+(item.location?' · '+item.location:'');
+      meta.textContent=dateLabel(item.date)+(item.dateEnd && item.dateEnd !== item.date?' a '+dateLabel(item.dateEnd):'')+(item.time?' · '+item.time:'')+(item.location?' · '+item.location:'');
       const remaining=document.createElement('span');
       remaining.className='agenda-event-remaining';
-      remaining.textContent=remainingLabel(until(item.date));
+      remaining.textContent=past?'Encerrado':remainingLabel(until(item.date));
       info.append(type,title,meta,remaining);
       const coverButton=document.createElement('button');
       coverButton.type='button';
@@ -343,6 +344,7 @@
     if (!details.open) details.showModal();
   }
   function message(text, error = false) {
+    field('event-form-error').textContent = error && dialog.open ? text : '';
     status.textContent = text;
     status.classList.toggle('error', error);
   }
@@ -356,7 +358,7 @@
   function fromDoc(doc) {
     const item = doc.data() || {};
     return {
-      id: doc.id,
+      id: doc.id, removed: item.removed === true,
       type: types.has(item.type) ? item.type : 'Outro',
       title: typeof item.title === 'string' ? item.title.slice(0, 100) : '',
       date: validDate(item.date) ? item.date : '',
@@ -421,67 +423,9 @@
       location.hidden = !next.location;
     }
 
-    const wrapper = document.getElementById('event-all');
-    const list = document.getElementById('event-list');
-    wrapper.hidden = ordered.length === 0;
-    list.replaceChildren();
-    for (const item of ordered) {
-      const row = document.createElement('li');
-      const info = document.createElement('span');
-      const title = document.createElement('strong');
-      title.textContent = titleOf(item);
-      const meta = document.createElement('small');
-      meta.textContent = dateLabel(item.date) + (until(item.date) < 0 ? ' · encerrado' : '');
-      info.append(title, meta);
-      const actions = document.createElement('div');
-      actions.className = 'event-list-actions';
-
-      if (!item.official) {
-      const edit = document.createElement('button');
-      edit.type = 'button';
-      edit.textContent = 'Editar';
-      edit.disabled = !connected;
-      edit.addEventListener('click', () => openDialog(item));
-
-      const remove = document.createElement('button');
-      remove.type = 'button';
-      remove.textContent = 'Excluir';
-      remove.disabled = !connected;
-      remove.addEventListener('click', async () => {
-        if (!collection || !confirm('Excluir "' + titleOf(item) + '" da agenda de todos?')) return;
-        remove.disabled = true;
-        try {
-          await collection.doc(item.id).delete();
-          message('Evento excluído para todos.');
-        } catch (error) {
-          console.error('Erro ao excluir evento público:', error);
-          remove.disabled = false;
-          message('Não foi possível excluir o evento.', true);
-        }
-      });
-
-      actions.append(edit, remove);
-      }
-      const detail = document.createElement('button');
-      detail.type = 'button';
-      detail.textContent = 'Detalhes';
-      detail.addEventListener('click', () => showEventDetails(item));
-      actions.append(detail);
-      const thumb=document.createElement('button');
-      thumb.type='button';
-      thumb.className='event-list-cover';
-      thumb.setAttribute('aria-label','Abrir detalhes de '+titleOf(item));
-      const thumbImage=document.createElement('img');
-      thumbImage.dataset.eventType=item.type;
-      thumbImage.src=imageOf(item);
-      thumbImage.alt='Imagem de '+titleOf(item);
-      thumbImage.loading='lazy';
-      thumb.append(thumbImage);
-      thumb.addEventListener('click',()=>showEventDetails(item));
-      row.append(thumb,info,actions);
-      list.append(row);
-    }
-
+    const past = ordered.filter(item => until(item.dateEnd || item.date) < 0).reverse();
+    paintList(field('event-list'), past, true);
+    field('past-empty').hidden = past.length > 0;
     const unsent = legacyEvents().filter(local =>
       !ordered.some(remote => remote.title === local.title && remote.date === local.date));
     importButton.hidden = !connected || unsent.length === 0;
@@ -540,6 +484,7 @@
   function openDialog(item = null) {
     if (!connected || !collection) return;
     form.reset();
+    field('event-form-error').textContent = '';
     editingId = item ? item.id : null;
     field('event-dialog-title').textContent = item ? 'Editar evento' : 'Adicionar evento';
     submit.textContent = item ? 'Salvar alterações' : 'Salvar evento';
@@ -580,17 +525,17 @@
       document.getElementById('event-details-dialog').close();
     }
   });
-  document.getElementById('agenda-reference-view').addEventListener('click', () => {
-    if (!references.assembly) return;
-    showEventDetails({
-      type: 'Assembleia', title: references.assembly.title,
-      theme: references.assembly.title,
-      programId: references.assembly.id,
-      date: '', dateEnd: '', location: '',
-      imageUrl: references.assembly.image, sourceUrl: references.assembly.source
-    });
-  });
-
+  let pastMode = false;
+  function switchPeriod(past) {
+    pastMode = past;
+    field('show-next').setAttribute('aria-pressed', String(!past));
+    field('show-past').setAttribute('aria-pressed', String(past));
+    field('event-all').hidden = !past;
+    field('agenda-events-list').hidden = past;
+    render();
+  }
+  field('show-next').addEventListener('click', () => switchPeriod(false));
+  field('show-past').addEventListener('click', () => switchPeriod(true));
   dashboardAdd.addEventListener('click', () => openDialog());
   let lastDay = currentDate();
   function refreshWhenDateChanges() {
@@ -635,7 +580,7 @@
       message('Título ou local ultrapassa o limite.', true);
       return;
     }
-    if (!editingId && sharedEvents.some(item => item.title === title && item.date === date)) {
+    if (!editingId && sharedEvents.some(item => !item.removed && item.title === title && item.date === date)) {
       message('Este evento já está cadastrado.', true);
       return;
     }
@@ -682,10 +627,12 @@
         })).filter(talk => talk.theme || talk.time) : [],
         time: type === 'Celebração' ? field('event-memorial-time').value : ''
       };
-      if (editingId) await collection.doc(editingId).update(payload);
+      if (editingId && memorialEvents().some(item => item.id === editingId)) await collection.doc(editingId).set(payload);
+      else if (editingId) await collection.doc(editingId).update(payload);
       else await collection.add(payload);
       dialog.close();
-      message('Evento salvo para todos.');
+      switchPeriod(until(payload.dateEnd || date) < 0);
+      message('Evento salvo.');
     } catch (error) {
       console.error('Erro ao salvar evento público:', error);
       message('Falha ao salvar. Confira a conexão e o Firestore.', true);
@@ -733,7 +680,7 @@
         sharedEvents = snapshot.docs.map(fromDoc);
         setConnected(true);
         render();
-        message('Agenda compartilhada · tempo real');
+        message('');
       }, error => {
         console.error('Falha ao ler agenda pública:', error);
         setConnected(false);

@@ -3617,3 +3617,52 @@ body .app .main .page[data-reader-page="today"] .today-feature-card:is(:hover,:f
   #midweek-content :is(.study-program-question,.life-video-question,.congregation-content-question) {padding:13px}
   #midweek-content .congregation-panel {padding-inline:10px}
 }
+
+/* Agenda — filtros e cartões */
+#planner {--card:#162b35;--stroke:#304b57;--muted:#b5c8cc}
+#planner [hidden],#planner :is(.agenda-event-image-date,.agenda-event-image-days),#event-sync-status:empty,#event-form-error:empty,.study-comment-status:empty {display:none!important}
+#planner button {font:600 .92rem var(--ui);cursor:pointer;color:var(--text);border:0;min-height:42px;background:none;border-radius:10px;padding:9px 15px;transition:background-color .2s}
+#planner button:disabled {opacity:.55;cursor:wait}
+#planner .plan-tools,#planner .plan-switch,#planner .plan-actions {display:flex;align-items:center;gap:6px}
+#planner .plan-tools {justify-content:space-between;margin-bottom:24px;gap:12px;flex-wrap:wrap}
+#planner .plan-switch {padding:4px;border-radius:13px;background:var(--card);border:1px solid var(--stroke)}
+#planner .plan-switch button {color:var(--muted)}
+#planner button[aria-pressed=true],#planner button:not(:disabled):hover {background:#294956;color:#fff}
+#planner #agenda-add,#event-form .event-save {background:#ffad76;color:#162b35;font-weight:700;padding:12px 18px;border:0}
+#planner #agenda-add:hover {background:#ffc299}
+#planner ol {display:grid;list-style:none;padding:0;margin:0;gap:16px}
+#planner .plan-entry {background:var(--card);border:1px solid var(--stroke);border-radius:18px;padding:18px;display:grid;grid-template-columns:156px minmax(0,1fr) auto;grid-template-areas:"cover copy date" "cover actions actions";gap:14px 22px;align-items:start}
+#planner .agenda-event-date {grid-area:date;display:grid;text-align:center;border:0;border-radius:12px;background:#213f4a;color:var(--copper);width:64px;padding:10px 0;height:auto;position:static}
+#planner .agenda-event-date strong {font:600 1.5rem/1 var(--ui)}
+#planner .agenda-event-date small {font:600 .76rem var(--ui);text-transform:uppercase;letter-spacing:.08em}
+#planner .agenda-event-info {grid-area:copy;display:grid;gap:5px;overflow-wrap:anywhere;min-width:0}
+#planner .agenda-event-info strong {display:block;color:var(--text);font:600 clamp(1.08rem,2vw,1.35rem)/1.28 var(--ui);overflow:visible;white-space:normal}
+#planner .agenda-event-type {color:var(--copper);font:650 .72rem var(--ui);letter-spacing:.1em;text-transform:uppercase}
+#planner :is(.agenda-event-meta,.agenda-event-remaining){display:block;color:var(--muted);font:400 .9rem/1.45 var(--ui);background:none;padding:0;margin:0;border:0}
+#planner .agenda-event-remaining {color:#9bd4cb}
+#planner .agenda-event-cover {grid-area:cover;display:block;padding:0;width:100%;height:100%;min-height:142px;position:relative;overflow:hidden;background:#10232b;border-radius:12px}
+#planner .agenda-event-cover img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#planner .agenda-event-cover img[data-event-type="Assembleia"] {object-fit:contain}
+#planner .plan-actions {grid-area:actions;flex-wrap:wrap;gap:8px}
+#planner .plan-actions button {border:1px solid #3e5965;min-height:40px;padding:7px 14px}
+#planner .plan-actions button:last-child {order:-1;background:#294956}
+#planner .plan-actions button:nth-child(2) {margin-left:auto;color:#ffb7a9;border-color:transparent}
+#planner .plan-actions button:nth-child(2):hover {background:#52383c}
+#planner :is(#past-empty,#agenda-events-empty){padding:40px 12px;border:1px dashed #42606e;border-radius:15px;text-align:center;color:var(--muted)}
+#event-dialog {background:#162b35;color:#edf3f4;border:1px solid #385661;border-radius:18px;width:min(540px,94vw);padding:0}
+#event-form {padding:22px;display:grid;gap:8px}
+#event-form h2 {font:600 1.4rem var(--ui);margin:0 0 8px}
+#event-form :is(input,select,textarea){background:#0d202a;color:#edf3f4;border:1px solid #395563;border-radius:9px;width:100%;min-width:0;font-size:16px}
+#event-form :is(fieldset,div) {min-width:0}
+#event-form [hidden]{display:none!important}
+#event-form .event-form-actions {position:sticky;bottom:0;background:#162b35;padding:12px 0;display:flex;justify-content:flex-end;gap:10px}
+#event-form-error,#event-sync-status.error {color:#ffb7a9}
+@media(max-width:720px){
+  #planner .plan-entry {grid-template-areas:"cover cover" "copy date" "actions actions";grid-template-columns:minmax(0,1fr) auto;padding:14px;gap:14px}
+  #planner .agenda-event-cover {height:145px;min-height:0}
+  #planner .plan-actions button {flex:1;padding:8px 4px;font-size:.84rem}
+  #planner .plan-switch,#planner #agenda-add {width:100%}
+  #planner .plan-switch button {flex:1;padding:8px}
+  #planner .agenda-event-date {width:50px}
+}
+

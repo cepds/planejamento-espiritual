@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/pe-cobre.png" type="image/png">
   <link rel="apple-touch-icon" href="icons/pe-cobre.png">
-  <link rel="stylesheet" href="reader.css?v=46">
+  <link rel="stylesheet" href="reader.css?v=47">
 </head>
 <body>
 <div class="app">
@@ -139,7 +139,7 @@
               <strong>Objetivo</strong>
               <p id="watchtower-objective"></p>
             </aside>
-            <p id="watchtower-comment-status" class="study-comment-status" role="status" aria-live="polite">Comentários pessoais salvos neste navegador.</p>
+            <p id="watchtower-comment-status" class="study-comment-status" role="status" aria-live="polite"></p>
           </div>
         </header>
         <div id="watchtower-content" class="study-document study-document--watchtower" aria-label="Texto do estudo"></div>
@@ -268,47 +268,24 @@
     </section>
 
 <section class="page events-page" data-reader-page="events" aria-label="Agenda de eventos" hidden>
-  <div class="agenda-shell">
-    <header class="agenda-header">
-      <div>
-        <span class="agenda-eyebrow">PLANEJAMENTO · EVENTOS</span>
-        <h2 id="event-dashboard-title">Agenda de eventos</h2>
-        <p>Eventos ilustrados, em ordem de data. Toque em um card para abrir os detalhes.</p>
+  <div id="planner">
+    <div class="plan-tools">
+      <div class="plan-switch" role="group" aria-label="Filtrar eventos">
+        <button id="show-next" type="button" aria-pressed="true">Próximos</button>
+        <button id="show-past" type="button" aria-pressed="false">Encerrados</button>
       </div>
-    </header>
-    <div class="agenda-main">
-      <section class="agenda-events-panel" aria-labelledby="agenda-events-title">
-        <div class="agenda-events-heading">
-          <div>
-            <h3 id="agenda-events-title">Próximos compromissos</h3>
-            <p>Datas em ordem cronológica, com dias restantes</p>
-          </div>
-          <button type="button" id="agenda-add" class="agenda-add" disabled>+ Adicionar</button>
-        </div>
-        <p id="agenda-events-empty" class="agenda-events-empty" hidden>Não há eventos futuros cadastrados.</p>
-        <ol id="agenda-events-list" class="agenda-events-list"></ol>
-      </section>
-      <section id="agenda-reference-panel" class="agenda-reference-panel" aria-labelledby="agenda-reference-title">
-        <div class="agenda-reference-cover"><img src="https://cms-imgp.jw-cdn.org/img/p/ca-brpgm27/T/pt/ca-brpgm27_T_lg.jpg" loading="lazy" alt="Capa do programa oficial da Assembleia de Circuito 2026–2027"></div>
-        <div class="agenda-reference-body">
-          <span class="agenda-reference-tag">PROGRAMA OFICIAL · 2026–2027</span>
-          <h3 id="agenda-reference-title">Encontre a Mais Plena Alegria em Jeová</h3>
-          <p>Assembleia de Circuito com o representante de Betel · Salmo 37:4</p>
-          <button id="agenda-reference-view" type="button" class="agenda-reference-view">Consultar programação completa</button>
-        </div>
-      </section>
-    <details id="event-all" class="event-all" hidden>
-      <summary>Histórico e todos os eventos</summary>
-      <ul id="event-list" class="event-list"></ul>
-    </details>
-    <button id="event-import" class="event-import" type="button" hidden disabled>Publicar eventos antigos</button>
-    <p id="event-sync-status" class="event-sync-status" role="status">Conectando agenda compartilhada…</p>
-      <p class="agenda-shared-note">Agenda pública compartilhada em tempo real. Os eventos cadastrados podem ser editados ou excluídos por qualquer visitante.</p>
+      <button id="agenda-add" type="button" disabled>＋ Adicionar evento</button>
+    </div>
+    <p id="event-sync-status" role="status"></p>
+    <button id="event-import" type="button" hidden disabled>Publicar eventos antigos</button>
+    <p id="agenda-events-empty" hidden>Nenhum evento agendado.</p>
+    <ol id="agenda-events-list" aria-label="Próximos eventos"></ol>
+    <div id="event-all" hidden>
+      <p id="past-empty" hidden>Nenhum evento encerrado.</p>
+      <ol id="event-list" aria-label="Eventos encerrados"></ol>
     </div>
   </div>
 </section>
-    <p class="status" id="content-updated" aria-live="polite"></p>
-    <footer class="footer">Planejamento Espiritual · Leitura de publicações e referências. As fontes originais estão disponíveis no <a href="https://www.jw.org/pt/" target="_blank" rel="noopener noreferrer">JW.org</a>.</footer>
   </main>
 
 </div>
@@ -406,7 +383,7 @@
       <input id="event-memorial-time" type="time">
       <p class="event-detail-hint">Datas oficiais: 22/03/2027, 09/04/2028 e 29/03/2029. Elas já aparecem automaticamente na Agenda, sem precisar duplicá-las.</p>
     </fieldset>
-    <p class="event-storage">Eventos compartilhados: qualquer visitante pode visualizar, adicionar, editar e excluir.</p>
+    <p id="event-form-error" role="alert"></p>
     <div class="event-form-actions">
       <button id="event-cancel" type="button" class="event-cancel">Cancelar</button>
       <button type="submit" class="event-save">Salvar evento</button>
@@ -430,9 +407,9 @@
 <script src="/__/firebase/8.10.1/firebase-app.js" defer></script>
 <script src="/__/firebase/8.10.1/firebase-firestore.js" defer></script>
 <script src="/__/firebase/init.js" defer></script>
-<script src="reader.js?v=33" defer></script>
+<script src="reader.js?v=34" defer></script>
 <script src="event-programs.js?v=2" defer></script>
-<script src="public-events.js?v=12" defer></script>
+<script src="public-events.js?v=13" defer></script>
 <script>
  if ('serviceWorker' in navigator) {
    addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });
