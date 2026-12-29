@@ -1,7 +1,7 @@
 const CACHE_PREFIX = 'planejamento-espiritual-shell-';
-const CACHE_NAME = CACHE_PREFIX + 'v57-leitura-petroleo';
+const CACHE_NAME = CACHE_PREFIX + 'v58-leitura-uniforme';
 const CONTENT_KEY = '/data/content.json';
-const SHELL = ['/', '/index.html', '/reader.css?v=38', '/reader.js?v=29', '/public-events.js?v=12', '/event-programs.js?v=2', '/images/visita-super.jpg', '/images/congresso.svg', '/images/evento-padrao.svg', '/manifest.webmanifest', '/icons/pe-cobre.png', '/icons/planejamento-espiritual.svg'];
+const SHELL = ['/', '/index.html', '/reader.css?v=39', '/reader.js?v=29', '/public-events.js?v=12', '/event-programs.js?v=2', '/images/visita-super.jpg', '/images/congresso.svg', '/images/evento-padrao.svg', '/manifest.webmanifest', '/icons/pe-cobre.png', '/icons/planejamento-espiritual.svg'];
 
 async function validContent(response) {
   try {

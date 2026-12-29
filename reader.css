@@ -621,10 +621,10 @@ button:focus-visible,a:focus-visible{outline:3px solid #e77832;outline-offset:4p
 
 /* Reuniões: visual neutro de leitura inspirado no modo escuro do JW Library.
    A paleta só é ativada nas rotas de Meio de semana e A Sentinela. */
-body.meetings-reading-theme{background:#203642}
+body.meetings-reading-theme{background:#162b35}
 .meetings-reading-theme .main{
   color-scheme:dark;
-  --bg:#203642;
+  --bg:#162b35;
   --surface:#29434f;
   --ink:#f2f3f5;
   --muted:#bac0c9;
@@ -645,7 +645,7 @@ body.meetings-reading-theme{background:#203642}
 }
 .meetings-reading-theme .study-reading{
   color-scheme:dark;
-  --bg:#203642;
+  --bg:#162b35;
   --surface:#29434f;
   --ink:#f2f3f5;
   --muted:#bac0c9;
@@ -698,7 +698,7 @@ body.meetings-reading-theme{background:#203642}
   outline-color:#85abe6
 }
 .meetings-reading-theme .study-reading .study-review-comment,
-.meetings-reading-theme .study-reading .life-video-comment{background:#203642}
+.meetings-reading-theme .study-reading .life-video-comment{background:#162b35}
 .meetings-reading-theme .study-reading .life-video-card{
   background:#29434f;border-color:#444a55
 }
@@ -957,7 +957,7 @@ body.meetings-reading-theme{background:#203642}
 }
 @media(prefers-color-scheme:dark){
   [data-reader-page="today"] .today-feature-card--publication{
-    background:#203642;
+    background:#162b35;
     color:#eff3f4;
     border-color:#37464c;
     box-shadow:0 8px 30px rgba(0,0,0,.19)
@@ -1655,7 +1655,7 @@ body.meetings-reading-theme{background:#203642}
   padding:31px 17px 26px;
   background:
     radial-gradient(ellipse at 0% 0%,rgba(136,167,213,.12),transparent 48%),
-    linear-gradient(160deg,#29434f 0%,#29434f 52%,#203642 100%);
+    linear-gradient(160deg,#29434f 0%,#29434f 52%,#162b35 100%);
   border-right:1px solid #3b5064;
   color:#edf3f9
 }
@@ -1884,7 +1884,7 @@ body.meetings-reading-theme{background:#203642}
   .sidebar{
     background:
       radial-gradient(ellipse at top left,rgba(136,167,213,.12),transparent 48%),
-      linear-gradient(160deg,#29434f,#29434f 52%,#203642);
+      linear-gradient(160deg,#29434f,#29434f 52%,#162b35);
     color:#edf3f9
   }
 }
@@ -1895,7 +1895,7 @@ body.meetings-reading-theme{background:#203642}
 
 /* UNIFICAÇÃO: base azul-grafite das reuniões em todas as cinco páginas. */
 body{
-  --bg:#203642;
+  --bg:#162b35;
   --surface:#29434f;
   --ink:#f2f3f5;
   --muted:#bac0c9;
@@ -1905,7 +1905,7 @@ body{
   --green-deep:#8eafd9;
   --shadow:0 10px 30px rgba(0,0,0,.14);
   color-scheme:dark;
-  background:#203642;
+  background:#162b35;
   color:var(--ink)
 }
 body .main{color:var(--ink)}
@@ -2004,7 +2004,7 @@ body [data-reader-page="family"] .family-plan-swap:hover{background:#1a7e8b}
 .event-widget,
 .event-dialog,
 .event-dashboard{
-  --surface:#203642;
+  --surface:#162b35;
   --soft:#334f5c;
   --line:#41566d;
   --ink:#f1f5fb;
@@ -2019,7 +2019,7 @@ body [data-reader-page="family"] .family-plan-swap:hover{background:#1a7e8b}
   padding:19px;
   background:
     radial-gradient(ellipse at 100% 0%,rgba(95,138,191,.15),transparent 60%),
-    linear-gradient(155deg,#29434f,#203642 85%);
+    linear-gradient(155deg,#29434f,#162b35 85%);
   border:1px solid #536881;
   border-radius:21px;
   box-shadow:0 21px 64px rgba(0,0,0,.33)
@@ -2111,7 +2111,7 @@ body [data-reader-page="family"] .family-plan-swap:hover{background:#1a7e8b}
   overscroll-behavior:contain;
   border:1px solid #4d627b;
   border-radius:23px;
-  background:#203642;
+  background:#162b35;
   color:#f2f6fb;
   box-shadow:0 30px 100px rgba(0,0,0,.58)
 }
@@ -2341,7 +2341,7 @@ body [data-reader-page="family"] .family-plan-swap:hover{background:#1a7e8b}
 .agenda-events-empty{font-size:.86rem;color:#c2d0df;padding:10px 0 19px}
 .agenda-shared-note{color:#9eb1c6;font-size:.73rem;line-height:1.65;margin:16px 0 0}
 .event-dialog{background:#29434f;border-color:#495e76;color:#eaf1fa}
-.event-dialog input,.event-dialog select{background:#203642;color:#edf5fe;border-color:#4b6079}
+.event-dialog input,.event-dialog select{background:#162b35;color:#edf5fe;border-color:#4b6079}
 .event-dialog input:focus,.event-dialog select:focus{outline-color:#91b9e4}
 .event-dialog .event-cancel{background:#334f5c;color:#f0f4fa;border-color:#50647c}
 .event-dialog .event-storage{color:#b4c4d6}
@@ -2396,7 +2396,7 @@ body [data-reader-page="family"] .family-plan-swap:hover{background:#1a7e8b}
   background:
     radial-gradient(ellipse 115% 37% at 103% -7%,rgba(0,119,129,.29) 0%,transparent 73%),
     radial-gradient(ellipse 85% 62% at 12% 80%,rgba(0,119,129,.14),transparent 74%),
-    linear-gradient(161deg,#334f5c 0%,#203642 28%,#082730 65%,#041a23 100%);
+    linear-gradient(161deg,#334f5c 0%,#162b35 28%,#082730 65%,#041a23 100%);
   border-right:1px solid #32636b;
   box-shadow:inset -1px 0 0 rgba(175,231,228,.065),12px 0 35px rgba(1,12,24,.09);
   color:#f5f5f2
@@ -2436,7 +2436,7 @@ body [data-reader-page="family"] .family-plan-swap:hover{background:#1a7e8b}
   right:47%;
   padding:0 12px;
   color:#ff944e;
-  background:#203642;
+  background:#162b35;
   font:16px/20px Georgia,serif;
   text-shadow:0 0 14px rgba(255,137,64,.47)
 }
@@ -2449,7 +2449,7 @@ body [data-reader-page="family"] .family-plan-swap:hover{background:#1a7e8b}
   padding:0;
   border-radius:17px;
   border:1px solid rgba(255,137,64,.63);
-  background:linear-gradient(145deg,#205761,#203642);
+  background:linear-gradient(145deg,#205761,#162b35);
   overflow:hidden;
   box-shadow:0 6px 21px rgba(0,0,0,.26),0 0 0 3px rgba(131,207,202,.065)
 }
@@ -2680,7 +2680,7 @@ body [data-reader-page="family"] .family-plan-swap:hover{background:#1a7e8b}
   flex:0 0 32%;
   width:32%;
   min-width:0;
-  background:#203642
+  background:#162b35
 }
 .agenda-reference-cover img{
   display:block;
@@ -2755,7 +2755,7 @@ body [data-reader-page="family"] .family-plan-swap:hover{background:#1a7e8b}
   width:100%;
   min-width:0;
   color:#eff5fb;
-  background:#203642;
+  background:#162b35;
   border:1px solid #58708a;
   border-radius:9px;
   padding:11px 12px;
@@ -2806,7 +2806,7 @@ body [data-reader-page="family"] .family-plan-swap:hover{background:#1a7e8b}
   position:fixed;
   border:1px solid #4b6480;
   border-radius:22px;
-  background:#203642;
+  background:#162b35;
   color:#f4f8fc;
   box-shadow:0 27px 88px rgba(0,0,0,.57);
   color-scheme:dark
@@ -2952,7 +2952,7 @@ body [data-reader-page="family"] .family-plan-swap:hover{background:#1a7e8b}
 /* Agenda ilustrada - cards de eventos 2026 */
 .event-next-feature{
   position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:11px;
-  padding:10px;background:linear-gradient(148deg,#29434f,#203642);
+  padding:10px;background:linear-gradient(148deg,#29434f,#162b35);
   border:1px solid #6284a6;cursor:pointer;overflow:hidden
 }
 .event-next-feature:hover,.event-next-feature:focus-visible{border-color:#abd5ff;box-shadow:0 8px 22px #050f1e66}
@@ -2998,7 +2998,7 @@ body [data-reader-page="family"] .family-plan-swap:hover{background:#1a7e8b}
   display:grid;grid-template-columns:60px minmax(0,1fr);
   gap:12px;align-items:start;min-width:0;padding:12px;
   border:1px solid #4f6d8d;border-radius:18px;
-  background:linear-gradient(145deg,#29434f,#203642);overflow:hidden
+  background:linear-gradient(145deg,#29434f,#162b35);overflow:hidden
 }
 .agenda-event-cover{
   grid-column:1/-1;grid-row:1;position:relative;display:block;
@@ -3037,7 +3037,7 @@ body [data-reader-page="family"] .family-plan-swap:hover{background:#1a7e8b}
 }
 .event-dialog textarea{
   width:100%;min-height:90px;padding:11px;border-radius:9px;
-  background:#203642;color:#edf5fe;border:1px solid #4b6079;font:inherit
+  background:#162b35;color:#edf5fe;border:1px solid #4b6079;font:inherit
 }
 @media(max-width:650px){
   .agenda-events-list{grid-template-columns:1fr;gap:13px}
@@ -3163,16 +3163,16 @@ body [data-reader-page="family"] .family-plan-swap:hover{background:#1a7e8b}
 [data-reader-page="daily"] .daily-audio [hidden]{display:none!important}
 
 /* Tema petróleo unificado e agenda integrada ao fluxo normal. */
-body,body.meetings-reading-theme{background:#203642}
+body,body.meetings-reading-theme{background:#162b35}
 body,.meetings-reading-theme .main,.meetings-reading-theme .study-reading,
 body [data-reader-page="daily"],body [data-reader-page="family"],body [data-reader-page="emergencies"],body [data-reader-page="events"]{
-  --bg:#203642;--surface:#29434f;--soft:#334f5c;--line:#39727a;
+  --bg:#162b35;--surface:#29434f;--soft:#334f5c;--line:#39727a;
   --ink:#f2f3f5;--muted:#c0d8da;--green:#a6dfde;--green-deep:#a6dfde;color-scheme:dark
 }
 body .topbar{border-bottom-color:#39727a}
 body .main{padding-bottom:55px}
 body [data-reader-page="today"] .today-feature-card--publication{background:#29434f;border-color:#39727a}
-body [data-reader-page="today"] .today-feature-card--publication .today-feature-media{background:#203642}
+body [data-reader-page="today"] .today-feature-card--publication .today-feature-media{background:#162b35}
 body [data-reader-page="today"] .today-feature-card--publication .today-feature-media img{filter:none}
 .today-event-card{
   position:static;margin:24px 0 0;padding:18px 20px;border:1px solid #39727a;
@@ -3184,12 +3184,12 @@ body [data-reader-page="today"] .today-feature-card--publication .today-feature-
 .today-event-heading .event-dashboard-open{width:auto;min-height:42px;margin:0;padding:8px 12px;text-decoration:none;white-space:normal}
 .today-event-card .event-next-feature{
   position:relative;display:grid;grid-template-columns:124px minmax(0,1fr) auto;
-  align-items:center;gap:14px;padding:10px;border-radius:13px;margin:0;background:#203642;border-color:#39727a
+  align-items:center;gap:14px;padding:10px;border-radius:13px;margin:0;background:#162b35;border-color:#39727a
 }
 .today-event-card .event-next-image{grid-column:1;grid-row:1;height:100px;width:100%;border-radius:9px}
 .today-event-card .event-next-detail{grid-column:2;grid-row:1;padding:0}
 .today-event-card .event-next-count{position:static;grid-column:3;grid-row:1;width:68px;min-height:62px;background:#334f5c;border-color:#57b5b8}
-.today-event-card .event-next-date-chip{left:16px;top:16px;padding:5px 7px;font-size:.62rem;background:#203642}
+.today-event-card .event-next-date-chip{left:16px;top:16px;padding:5px 7px;font-size:.62rem;background:#162b35}
 .today-event-card .event-next-feature[hidden]{display:none!important}
 .today-event-card .event-empty{margin:0;color:var(--muted)}
 .events-page .agenda-shell{border:1px solid #39727a;border-radius:20px;overflow:hidden;background:#29434f}
@@ -3197,7 +3197,7 @@ body [data-reader-page="today"] .today-feature-card--publication .today-feature-
 .events-page .agenda-main{padding:16px}
 .events-page .agenda-events-panel{background:#29434f;border-color:#39727a}
 .events-page .agenda-event{background:#29434f;border-color:#39727a}
-.events-page .event-all{padding:12px;border:1px solid #39727a;border-radius:12px;background:#203642}
+.events-page .event-all{padding:12px;border:1px solid #39727a;border-radius:12px;background:#162b35}
 .events-page .event-list{max-height:none;overflow:visible}
 .events-page .event-list li{display:grid;grid-template-columns:78px minmax(0,1fr);gap:10px}
 .events-page .event-list-actions{grid-column:1/-1;flex-wrap:wrap}
@@ -3364,7 +3364,7 @@ body .app .sidebar {
   .app *, .app *::before,.app *::after {transition:none!important;animation:none!important;scroll-behavior:auto!important}
 }
 
-body .app {background:#203642}
+body .app {background:#162b35}
 .app .main {min-width:0}
 .app .main .page .emergency-links {display:flex;flex-wrap:wrap;gap:8px}
 .app .main .page .emergency-intro {background:#294751;border-color:var(--edge)}
@@ -3373,3 +3373,29 @@ body .app {background:#203642}
   body .app {grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}
   .app .main .page .emergency-links button {white-space:normal;max-width:100%}
 }
+
+/* Uma superfície contínua. Controles e mídia mantêm seus próprios estados. */
+body .app {
+  --paper:#162b35;
+  --edge:#344b55;
+  background:var(--paper);
+}
+body .app .sidebar {background:var(--paper)}
+body .app .main .page[data-reader-page] :is(
+  .reading,.reading-heading,.prose,.study-heading,.study-date-band,
+  .study-heading-inner,.study-document,.study-goal,.study-comment-box,
+  .study-gallery,.daily-audio,.family-source-only,.family-library,
+  .emergency-intro,.topic-grid section,.note,.agenda-shell,.agenda-header,
+  .agenda-main,.agenda-events-panel,.today-feature-card,.today-event-card,
+  .event-next-feature
+) {
+  background:var(--paper);
+  box-shadow:none;
+}
+body .app .main .page[data-reader-page] :is(.reading,.agenda-shell,.emergency-intro) {
+  border-color:transparent;
+}
+body .app .main .page[data-reader-page] :is(.reading-heading,.study-date-band,.daily-audio,.study-comment-box,.agenda-header) {
+  border-color:var(--edge);
+}
+body .app .main .page .reading .study-comment-input {background:#1d3642}
