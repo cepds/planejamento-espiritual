@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-28T16:25:29.982Z",
+  "updatedAt": "2026-12-29T03:39:05.420Z",
   "timezone": "America/Sao_Paulo",
   "updateRules": {
     "daily": "00:00 de Brasília, com leituras antecipadas",
@@ -8,20 +8,13 @@
     "familyWorship": "toda terça-feira"
   },
   "daily": {
-    "date": "2026-12-28",
-    "verse": "Deixem que a sua palavra “sim” signifique sim, e o seu “não”, não.",
-    "reference": "Mateus 5:37.",
-    "content": "Nós queremos que os outros sintam que podem contar com a nossa ajuda quando passam por dificuldades. (Provérbios 17:17) Mas o que podemos fazer para que os irmãos saibam que somos confiáveis? Podemos nos esforçar para imitar a Jeová todos os dias; por exemplo, cumprindo o que nós prometemos e sendo pontuais. Anciãos de confiança são um presente para a congregação. De que maneira? Quando os irmãos sabem que sempre podem contar com os anciãos, eles ficam mais tranquilos e se sentem amados. E os irmãos vão confiar ainda mais nos anciãos quando eles dão conselhos usando a Bíblia e nossas publicações, e não a própria opinião. Além disso, os irmãos procuram os anciãos que sabem guardar assuntos confidenciais e cumprem o que prometem. w24.06 30 parágrafos 14 a 15",
-    "url": "https://wol.jw.org/pt/wol/h/r5/lp-t/2026/12/28"
+    "date": "2026-12-29",
+    "verse": "Tu lhes darás contínua paz, porque é em ti que eles confiam.",
+    "reference": "Isaías 26:3.",
+    "content": "É verdade que hoje não podemos esperar que Jeová elimine todos os nossos problemas. Mas nós podemos sim contar com ele para nos ajudar e nos apoiar. (Salmo 41 versículo 3) Usando o seu espírito santo, Jeová nos dá força, sabedoria e paz interior para lidar com qualquer situação. (Provérbios 18:14; Filipenses 4:13) Outra maneira de Jeová nos fortalecer é por meio da nossa esperança de que todas as doenças serão eliminadas e ninguém mais ficará doente. (Isaías 33:24) Jeová deixou na Bíblia muitos textos que nos tranquilizam e nos animam quando enfrentamos situações ruins. (Romanos 15:4) Veja o exemplo de uma irmã na África que chorava muito por ter sido diagnosticada com câncer. Ela conta: “Um texto que é muito consolador para mim é o de Isaías 26:3. Esse versículo me lembra que Jeová pode nos dar uma paz interior que nos ajuda a controlar nossa reação ao lidar com desafios.” Existe algum texto que te tranquiliza quando você está enfrentando uma situação muito difícil e que parece não ter saída? w24.12 24 parágrafos 17 a 18",
+    "url": "https://wol.jw.org/pt/wol/h/r5/lp-t/2026/12/29"
   },
   "dailyReadings": [
-    {
-      "date": "2026-12-28",
-      "verse": "Deixem que a sua palavra “sim” signifique sim, e o seu “não”, não.",
-      "reference": "Mateus 5:37.",
-      "content": "Nós queremos que os outros sintam que podem contar com a nossa ajuda quando passam por dificuldades. (Provérbios 17:17) Mas o que podemos fazer para que os irmãos saibam que somos confiáveis? Podemos nos esforçar para imitar a Jeová todos os dias; por exemplo, cumprindo o que nós prometemos e sendo pontuais. Anciãos de confiança são um presente para a congregação. De que maneira? Quando os irmãos sabem que sempre podem contar com os anciãos, eles ficam mais tranquilos e se sentem amados. E os irmãos vão confiar ainda mais nos anciãos quando eles dão conselhos usando a Bíblia e nossas publicações, e não a própria opinião. Além disso, os irmãos procuram os anciãos que sabem guardar assuntos confidenciais e cumprem o que prometem. w24.06 30 parágrafos 14 a 15",
-      "url": "https://wol.jw.org/pt/wol/h/r5/lp-t/2026/12/28"
-    },
     {
       "date": "2026-12-29",
       "verse": "Tu lhes darás contínua paz, porque é em ti que eles confiam.",
@@ -258,50 +251,28 @@
     "watchtower": "https://cfp2.jw-cdn.org/a/8ddb27d/1/ir/w_T_202610_lg.jpg"
   },
   "familyWorship": {
-    "category": "Exemplos do passado",
-    "topic": "Exemplos do passado • Ester",
-    "title": "Ester: coragem, tato e sabedoria",
-    "prompt": "Compare a preparação cuidadosa de Ester com sua disposição de agir em favor de outros.",
-    "articleUrl": "https://www.jw.org/pt/biblioteca/livros/verdadeira-fe/rainha-ester-agiu-sabiamente/",
+    "category": "Família",
+    "topic": "Família • Rute e Noemi",
+    "title": "Rute: amor leal nos dias difíceis",
+    "prompt": "Observe a lealdade de Rute a Noemi e como esse exemplo fortalece os relacionamentos.",
+    "articleUrl": "https://www.jw.org/pt/biblioteca/livros/verdadeira-fe/rute-e-noemi/",
     "sourceTitle": "Publicação oficial indicada no JW.org",
-    "reading": "Ester 4:10-17; 7:1-6",
-    "doThis": "Unir coragem com planejamento e respeito.",
-    "avoidThis": "Confundir coragem com falar ou agir sem pensar.",
+    "reading": "Rute 1:8-17",
+    "doThis": "Oferecer ajuda concreta a familiares e amigos em dificuldades.",
+    "avoidThis": "Demonstrar amor apenas quando isso é conveniente.",
     "questions": [
-      "O que Ester fez antes de conversar com o rei?",
-      "Como ter firmeza sem perder o tato?"
+      "Por que Rute decidiu acompanhar Noemi?",
+      "Como o amor leal aparece em pequenas ações?"
     ],
-    "action": "Ensaiem uma conversa importante usando palavras respeitosas.",
+    "action": "Escolham alguém da família a quem possam prestar ajuda.",
     "videoUrl": null,
-    "weekOf": "2026-12-22",
-    "sequence": 14,
+    "weekOf": "2026-12-29",
+    "sequence": 15,
     "scheduleThrough": "2027-08-31",
-    "publicationImageUrl": "https://cms-imgp.jw-cdn.org/img/p/1102013262/univ/art/1102013262_univ_lsr_lg.jpg",
+    "publicationImageUrl": "https://cms-imgp.jw-cdn.org/img/p/1102013250/univ/art/1102013250_univ_lsr_lg.jpg",
     "videoImageUrl": null
   },
   "familyUpcoming": [
-    {
-      "category": "Exemplos do passado",
-      "topic": "Exemplos do passado • Ester",
-      "title": "Ester: coragem, tato e sabedoria",
-      "prompt": "Compare a preparação cuidadosa de Ester com sua disposição de agir em favor de outros.",
-      "articleUrl": "https://www.jw.org/pt/biblioteca/livros/verdadeira-fe/rainha-ester-agiu-sabiamente/",
-      "sourceTitle": "Publicação oficial indicada no JW.org",
-      "reading": "Ester 4:10-17; 7:1-6",
-      "doThis": "Unir coragem com planejamento e respeito.",
-      "avoidThis": "Confundir coragem com falar ou agir sem pensar.",
-      "questions": [
-        "O que Ester fez antes de conversar com o rei?",
-        "Como ter firmeza sem perder o tato?"
-      ],
-      "action": "Ensaiem uma conversa importante usando palavras respeitosas.",
-      "videoUrl": null,
-      "weekOf": "2026-12-22",
-      "sequence": 14,
-      "scheduleThrough": "2027-08-31",
-      "publicationImageUrl": "https://cms-imgp.jw-cdn.org/img/p/1102013262/univ/art/1102013262_univ_lsr_lg.jpg",
-      "videoImageUrl": null
-    },
     {
       "category": "Família",
       "topic": "Família • Rute e Noemi",
@@ -454,6 +425,28 @@
       "sequence": 21,
       "scheduleThrough": "2027-08-31",
       "publicationImageUrl": "https://cms-imgp.jw-cdn.org/img/p/1102025940/univ/art/1102025940_univ_lsr_lg.jpg",
+      "videoImageUrl": null
+    },
+    {
+      "category": "Exemplos do passado",
+      "topic": "Exemplos do passado • Baraque e Débora",
+      "title": "Baraque e Débora: confiança e cooperação",
+      "prompt": "Observe como a confiança em Jeová e a colaboração fortaleceram Baraque e Débora.",
+      "articleUrl": "https://www.jw.org/pt/biblioteca/livros/ande-corajosamente-com-deus/dos-patriarcas-ao-tempo-dos-juizes/baraque-e-debora-certamente-irei-com-voce/",
+      "sourceTitle": "Publicação oficial indicada no JW.org",
+      "reading": "Juízes 4:1-16",
+      "doThis": "Reconhecer e valorizar a ajuda recebida.",
+      "avoidThis": "Achar que pedir ajuda é sinal de fraqueza.",
+      "questions": [
+        "Por que Baraque desejava a companhia de Débora?",
+        "Como agir com coragem sem dispensar bons conselhos?"
+      ],
+      "action": "Compartilhem uma situação em que a cooperação fez diferença.",
+      "videoUrl": null,
+      "weekOf": "2027-02-16",
+      "sequence": 22,
+      "scheduleThrough": "2027-08-31",
+      "publicationImageUrl": "https://cms-imgp.jw-cdn.org/img/p/1102025916/univ/art/1102025916_univ_lsr_lg.jpg",
       "videoImageUrl": null
     }
   ],
@@ -1559,7 +1552,7 @@
       "videoImageUrl": null
     }
   ],
-  "previousUpdatedAt": "2026-12-28T12:06:14.367Z",
+  "previousUpdatedAt": "2026-12-28T16:25:29.982Z",
   "errors": [
     "A Sentinela não atualizado: Estudo de A Sentinela da semana de 2026-12-28 não encontrado no JW.org."
   ],
