@@ -923,8 +923,63 @@
   }
 
 
+  function makeFamilyStudyBody(study) {
+    const body = document.createElement('div');
+    body.className = 'family-study-body';
+    const addSection = (heading, paragraphs) => {
+      const values = paragraphs.filter(Boolean);
+      if (!values.length) return;
+      const section = document.createElement('section');
+      const title = document.createElement('h3');
+      title.textContent = heading;
+      section.append(title);
+      for (const value of values) {
+        const p = document.createElement('p');
+        p.textContent = value;
+        section.append(p);
+      }
+      body.append(section);
+    };
+    addSection('Entenda o relato e aplique à vida', Array.isArray(study.studyText) ? study.studyText : []);
+    addSection('O que imitar', [study.doThis]);
+    addSection('O que evitar', [study.avoidThis]);
+    if (Array.isArray(study.questions) && study.questions.length) {
+      const section = document.createElement('section');
+      const title = document.createElement('h3');
+      title.textContent = 'Conversem sobre o estudo';
+      const list = document.createElement('ol');
+      for (const question of study.questions) {
+        const li = document.createElement('li');
+        li.textContent = question;
+        list.append(li);
+      }
+      section.append(title, list);
+      body.append(section);
+    }
+    addSection('Desafio da semana', [study.action]);
+    const note = document.createElement('p');
+    note.className = 'family-study-note';
+    note.textContent = 'Roteiro autoral de estudo, não é uma transcrição nem publicação oficial. Confiram os textos bíblicos e a fonte indicada.';
+    body.append(note);
+    return body;
+  }
+
   function renderFamilyStudy(study) {
-    if (!study) return;
+    const written = document.querySelector('#family-written-study');
+    written.replaceChildren();
+    written.hidden = !study;
+    if (!study) {
+      setText('#family-topic', 'Programação concluída');
+      setText('#family-title', 'Nenhum novo estudo programado');
+      setText('#family-date', 'Semana de ' + formatFamilyWeek(familyCurrentWeek));
+      setText('#family-prompt', 'Todos os estudos disponíveis estão na biblioteca. Novos estudos precisam ser cadastrados; a programação não se repete automaticamente.');
+      setText('#family-reading', '');
+      setVisible('#family-reading-wrap', false);
+      setCover('#family-cover', null, '');
+      setSource('#family-original', null);
+      return;
+    }
+    written.append(makeFamilyStudyBody(study));
     setText('#family-topic', study.topic || study.category || 'Tema da semana');
     setText('#family-title', study.title || 'Adoração em família');
     setText('#family-date', 'Semana de ' + formatFamilyWeek(familyCurrentWeek));
@@ -970,7 +1025,7 @@
         current.className = 'family-plan-current-label';
         current.textContent = 'Estudo de hoje';
         actions.append(current);
-      } else {
+      } else if (familyWeeks.has(familyCurrentWeek)) {
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'family-plan-swap';
@@ -990,7 +1045,18 @@
         original.textContent = 'Fonte oficial ↗';
         actions.append(original);
       }
-      row.append(info, actions);
+      const preview = document.createElement('details');
+      preview.className = 'family-plan-preview';
+      const summary = document.createElement('summary');
+      summary.textContent = 'Ler estudo completo';
+      preview.append(summary);
+      preview.addEventListener('toggle', () => {
+        if (!preview.open || preview.children.length > 1) return;
+        const reading = document.createElement('p');
+        reading.textContent = 'Leitura bíblica: ' + (item.reading || '');
+        preview.append(reading, makeFamilyStudyBody(item));
+      });
+      row.append(info, actions, preview);
       list.append(row);
     }
     document.querySelector('#family-library-count').textContent =
@@ -1034,8 +1100,9 @@
       ? content.familySchedule.filter(entry => entry?.weekOf && entry.title)
       : [content.familyWorship, ...(content.familyUpcoming || [])].filter(entry => entry?.weekOf && entry.title);
     familyWeeks = new Map(familySchedule.map(entry => [entry.weekOf, entry]));
-    familyCurrentWeek = content.familyWorship?.weekOf || familySchedule[0]?.weekOf || '';
-    familyFallback = content.familyWorship || null;
+    setVisible('#family-library', familySchedule.length > 0);
+    familyCurrentWeek = familyTarget(brazilDay());
+    familyFallback = content.familyWorship?.weekOf === familyCurrentWeek ? content.familyWorship : null;
     loadFamilyAssignments();
     renderFamilyStudy(familyStudyForDate(familyCurrentWeek) || familyFallback);
     renderFamilySchedule();
@@ -1335,7 +1402,7 @@
     setText('#today-family-title', family?.title || 'Adoração em família');
     setText('#today-family-date', 'Semana de ' + asDate(expected));
     setCover('#today-family-cover', family?.publicationImageUrl, 'Imagem da publicação da adoração em família');
-    initializeFamilyPlan({...content, familyWorship: family || content.familyWorship});
+    initializeFamilyPlan({...content, familyWorship: family || null});
   }
 
   function render(content) {

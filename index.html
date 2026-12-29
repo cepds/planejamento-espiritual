@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/pe-cobre.png" type="image/png">
   <link rel="apple-touch-icon" href="icons/pe-cobre.png">
-  <link rel="stylesheet" href="reader.css?v=50">
+  <link rel="stylesheet" href="reader.css?v=51">
 </head>
 <body>
 <div class="app">
@@ -181,13 +181,14 @@
       <article class="reading family-feature-reading">
         <div class="reading-heading family-feature-heading"><span class="kicker" id="family-topic">Tema da semana</span><h2 id="family-title">Carregando…</h2><p id="family-date"></p></div>
         <div class="reading-cover family-feature-cover"><img id="family-cover" hidden alt="Imagem da publicação da semana"><div class="family-feature-intro"><p id="family-prompt"></p><p id="family-reading-wrap"><strong>Leitura bíblica:</strong> <span id="family-reading"></span></p></div></div>
+        <section id="family-written-study" class="family-written-study" aria-label="Estudo escrito" hidden></section>
         <div class="family-source-only">
-          <a id="family-original" class="family-original-link" target="_blank" rel="noopener noreferrer" hidden>Ler publicação completa no JW.org ↗</a>
+          <a id="family-original" class="family-original-link" target="_blank" rel="noopener noreferrer" hidden>Consultar fonte oficial no JW.org ↗</a>
         </div>
       </article>
       <details id="family-library" class="family-library" hidden>
         <summary class="family-library-toggle">
-          <span><strong>Biblioteca e calendário de estudos</strong><small>Consulte as datas e troque o tema de hoje</small></span>
+          <span><strong>Biblioteca e calendário de estudos</strong><small>Leia qualquer estudo completo e troque a data se desejar</small></span>
           <span id="family-library-count" class="family-library-count"></span>
         </summary>
         <div class="family-library-body">
@@ -407,7 +408,7 @@
 <script src="/__/firebase/8.10.1/firebase-app.js" defer></script>
 <script src="/__/firebase/8.10.1/firebase-firestore.js" defer></script>
 <script src="/__/firebase/init.js" defer></script>
-<script src="reader.js?v=37" defer></script>
+<script src="reader.js?v=38" defer></script>
 <script src="event-programs.js?v=2" defer></script>
 <script src="public-events.js?v=13" defer></script>
 <script>

@@ -43,17 +43,22 @@ test('novo ciclo de adoração começa na terça e mantém o tema até segunda',
 
 test('calendário ampliado preserva as oito semanas iniciais e a data de Abigail', async () => {
   const { familyCatalog, familyUpcomingFor, familyWorshipFor, familyScheduleFor } = await import('./update-content.mjs');
-  assert.equal(familyCatalog.length, 39);
+  assert.equal(familyCatalog.length, 69);
   const weeks = familyUpcomingFor(utcDate('2026-09-22'), familyCatalog.length);
-  assert.equal(weeks.length, 39);
-  assert.equal(new Set(weeks.map((item) => item.title)).size, 39);
+  assert.equal(weeks.length, 69);
+  assert.equal(new Set(weeks.map((item) => item.title)).size, 69);
   assert.equal(familyWorshipFor(utcDate('2026-11-03')).title, 'Abigail: acalmar conflitos com sensatez');
   assert.equal(familyWorshipFor(utcDate('2026-11-17')).title, familyCatalog[8].title);
   const schedule = familyScheduleFor();
   assert.equal(schedule[0].weekOf, '2026-09-22');
   assert.ok(schedule.at(-1).weekOf >= '2027-08-31');
   const future = familyScheduleFor(utcDate('2027-12-31'));
-  assert.ok(future.at(-1).weekOf >= '2028-12-31');
+  assert.equal(future.at(-1).weekOf, '2028-01-11');
+  assert.equal(familyWorshipFor(utcDate('2028-01-18')), null);
+  assert.deepEqual(familyUpcomingFor(utcDate('2028-01-18')), []);
+  assert.equal(new Set(future.map(item => item.title)).size, future.length);
+  assert.equal(new Set(future.map(item => item.studyText.join(' '))).size, future.length);
+  assert.ok(future.every(item => item.studyText.length >= 2 && item.studyText.every(p => p.length >= 100)));
   assert.equal(future.at(-1).scheduleThrough, future.at(-1).weekOf);
   assert.equal(new Set(schedule.map((item) => item.weekOf)).size, schedule.length);
   for (let index = 1; index < schedule.length; index++) {

@@ -1,6 +1,6 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { inflateRawSync } from 'node:zlib';
-import { familyExpansion } from './family-expansion.mjs';
+import { familyCatalog } from './family-studies.mjs';
 import { loadCongregationStudy } from './congregation-study.mjs';
 import { extractLifeVideoDiscussions, addLifeVideoPosters } from './midweek-videos.mjs';
 import { meetingExceptions, specialMeetingFor, matchesSpecialMeeting } from './meeting-calendar.mjs';
@@ -8,147 +8,9 @@ import { meetingExceptions, specialMeetingFor, matchesSpecialMeeting } from './m
 const contentFile = new URL('../data/content.json', import.meta.url);
 const months = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 
-const familyCatalog = [
-  {
-    "topic": "Preparação espiritual",
-    "title": "Como se preparar espiritualmente agora",
-    "prompt": "Fortaleçam a perseverança, a compaixão e o amor nas situações comuns do dia a dia.",
-    "articleUrl": "https://www.jw.org/pt/biblioteca/revistas/sentinela-estudo-julho-2023/Voc%C3%AA-est%C3%A1-pronto-para-a-grande-tribula%C3%A7%C3%A3o/",
-    "sourceTitle": "Você está pronto para a grande tribulação?",
-    "reading": "Lucas 21:19; Colossenses 3:12; 1 Tessalonicenses 4:9, 10",
-    "doThis": "Treinar a perseverança nas dificuldades atuais e oferecer ajuda a quem precisa.",
-    "avoidThis": "Adiar o desenvolvimento dessas qualidades até surgir uma crise.",
-    "questions": [
-      "Qual dificuldade atual pode nos ensinar a perseverar?",
-      "Como podemos demonstrar compaixão de maneira concreta?"
-    ],
-    "action": "Escolham uma pessoa para ajudar nesta semana e combinem como farão isso.",
-    "videoUrl": null
-  },
-  {
-    "topic": "Fé e coragem",
-    "title": "Construir confiança antes das dificuldades",
-    "prompt": "Uma rotina de oração e estudo pode fortalecer a confiança em Jeová sem alimentar medo do futuro.",
-    "articleUrl": "https://www.jw.org/pt/biblioteca/revistas/sentinela-estudo-julho-2019/prepare-se-agora-para-a-perseguicao/",
-    "sourceTitle": "Prepare-se agora para a perseguição",
-    "reading": "Hebreus 13:5, 6; Salmo 56:3, 4",
-    "doThis": "Conhecer melhor a Jeová e conversar com ele sobre os próprios receios.",
-    "avoidThis": "Ficar imaginando cenários assustadores como se já fossem certos.",
-    "questions": [
-      "Que motivos temos para confiar no cuidado de Jeová?",
-      "Qual hábito de estudo precisamos fortalecer?"
-    ],
-    "action": "Reservem um horário realista para ler e conversar sobre um texto encorajador.",
-    "videoUrl": null
-  },
-  {
-    "topic": "Exemplo de fé • Abraão",
-    "title": "Abraão: confiar e promover a paz",
-    "prompt": "Observem como a fé pode orientar decisões quando é preciso fazer concessões.",
-    "articleUrl": "https://www.jw.org/pt/biblioteca/revistas/w20040515/Abra%C3%A3o-e-Sara-Voc%C3%AA-pode-ter-f%C3%A9-igual-%C3%A0-deles/",
-    "sourceTitle": "Abraão e Sara — Você pode ter fé igual à deles!",
-    "reading": "Gênesis 13:5-17; Hebreus 11:8",
-    "doThis": "Valorizar a paz e considerar os interesses de outros ao decidir.",
-    "avoidThis": "Insistir em ter vantagem pessoal a qualquer custo.",
-    "questions": [
-      "O que a proposta de Abraão a Ló revela sobre sua confiança?",
-      "Em que situação poderíamos ceder para preservar a paz?"
-    ],
-    "action": "Identifiquem uma decisão em que possam demonstrar consideração e confiança em Jeová.",
-    "videoUrl": null
-  },
-  {
-    "topic": "Exemplo de firmeza • José",
-    "title": "José: manter a lealdade sob pressão",
-    "prompt": "Estudem como José protegeu sua amizade com Deus diante de uma tentação persistente.",
-    "articleUrl": "https://www.jw.org/pt/biblioteca/revistas/wp20141101/jose-biblia/",
-    "sourceTitle": "José — “Como poderia eu cometer esta grande maldade?”",
-    "reading": "Gênesis 39:7-12",
-    "doThis": "Definir limites claros e se afastar de situações que favoreçam uma conduta errada.",
-    "avoidThis": "Justificar uma concessão porque ninguém está vendo ou porque a pressão se repete.",
-    "questions": [
-      "O que motivou José a dizer não?",
-      "Que limite prático pode proteger nossa lealdade hoje?"
-    ],
-    "action": "Escolham um limite para conversas, entretenimento ou relacionamentos e coloquem em prática.",
-    "videoUrl": null
-  },
-  {
-    "topic": "Exemplo de alerta • Mulher de Ló",
-    "title": "Não deixar as coisas materiais dirigir a vida",
-    "prompt": "Usem o alerta de Jesus para avaliar prioridades, sem presumir motivos que a Bíblia não explica.",
-    "articleUrl": "https://www.jw.org/pt/biblioteca/jw-apostila-do-mes/agosto-2018-mwb/programa-reuniao-ago6-12/lembre-se-da-mulher-lo-perguntas/",
-    "sourceTitle": "Lembre-se da Mulher de Ló",
-    "reading": "Gênesis 19:17, 26; Lucas 17:31, 32; Mateus 6:24, 33",
-    "doThis": "Examinar se o desejo de conforto ou de possuir mais está ocupando o lugar das atividades espirituais.",
-    "avoidThis": "Permitir que a busca por bens determine todas as escolhas.",
-    "questions": [
-      "Qual é o alerta de Jesus para nós?",
-      "Há algo na nossa rotina que mostra prioridades fora de equilíbrio?"
-    ],
-    "action": "Revejam um compromisso ou objetivo material e ajustem o que estiver prejudicando a rotina espiritual.",
-    "videoUrl": null
-  },
-  {
-    "topic": "Exemplo de perseverança • Pedro",
-    "title": "Pedro: aprender com os erros e continuar",
-    "prompt": "O exemplo de Pedro ajuda a encarar as próprias fraquezas sem desistir de melhorar.",
-    "articleUrl": "https://www.jw.org/pt/biblioteca/revistas/sentinela-estudo-setembro-2023/Assim-como-Pedro-n%C3%A3o-desista/",
-    "sourceTitle": "Assim como Pedro, não desista!",
-    "reading": "Lucas 22:31, 32; João 21:15-17",
-    "doThis": "Aceitar ajuda e correção, reconhecer falhas e continuar se esforçando.",
-    "avoidThis": "Concluir que um erro torna impossível voltar a agir com fé.",
-    "questions": [
-      "Como Jesus mostrou que não havia desistido de Pedro?",
-      "Que ajuda precisamos aceitar para continuar melhorando?"
-    ],
-    "action": "Definam um passo pequeno e concreto para trabalhar uma dificuldade nesta semana.",
-    "videoUrl": null
-  },
-  {
-    "topic": "Exemplo de bom senso • Abigail",
-    "title": "Abigail: acalmar conflitos com sensatez",
-    "prompt": "Comparem a atitude conciliadora de Abigail com a grosseria de Nabal e a reação impulsiva de Davi.",
-    "articleUrl": "https://www.jw.org/pt/biblioteca/revistas/a-sentinela-estudo-junho-2017/abigail-uma-mulher-sensata/",
-    "sourceTitle": "Uma mulher sensata",
-    "reading": "1 Samuel 25:14-19, 23-35",
-    "doThis": "Agir com respeito, reconhecer a ajuda recebida e procurar acalmar situações tensas.",
-    "avoidThis": "Responder com grosseria ou tomar decisões enquanto se está dominado pela raiva.",
-    "questions": [
-      "Como Abigail ajudou Davi a reconsiderar sua reação?",
-      "Que resposta poderia diminuir a tensão em uma conversa nossa?"
-    ],
-    "action": "Combinem uma maneira respeitosa de fazer uma pausa antes de uma discussão crescer.",
-    "videoUrl": null
-  },
-  {
-    "topic": "Exemplos em contraste • Saul e Daniel",
-    "title": "Reconhecer limites e evitar a arrogância",
-    "prompt": "Comparem a precipitação de Saul com a modéstia de Daniel ao reconhecer a ajuda de Deus.",
-    "articleUrl": "https://www.jw.org/pt/biblioteca/revistas/sentinela-estudo-agosto-2020/Seja-humilde-e-modesto-ao-andar-com-Deus/",
-    "sourceTitle": "Seja humilde e modesto ao andar com Deus",
-    "reading": "1 Samuel 13:8-14; Daniel 2:26-28",
-    "doThis": "Reconhecer limitações e buscar orientação antes de agir.",
-    "avoidThis": "Deixar a impaciência justificar atitudes arrogantes ou atribuir todo mérito a si mesmo.",
-    "questions": [
-      "Como a impaciência influenciou a decisão de Saul?",
-      "O que podemos aprender com a resposta de Daniel?"
-    ],
-    "action": "Antes de uma decisão importante, pesquisem um princípio bíblico e conversem sobre como aplicá-lo.",
-    "videoUrl": null
-  },
-  ...familyExpansion
-];
-// Preserve the eight existing study dates and the Abigail study on 3 Nov 2026.
-const previousCategories = [
-  'Perseverança', 'Perseverança', 'Exemplos do passado', 'Exemplos do passado',
-  'Princípios', 'Perseverança', 'Exemplos do passado', 'Princípios'
-];
-familyCatalog.forEach((item, index) => {
-  if (!item.category) item.category = previousCategories[index] || 'Princípios';
-});
+// Cada estudo ocupa uma única data; o catálogo nunca é reiniciado automaticamente.
 const familyStart = new Date(Date.UTC(2026, 8, 22));
-const familyEnd = '2027-08-31';
+const familyEnd = new Date(familyStart.getTime() + (familyCatalog.length - 1) * 7 * 86400000).toISOString().slice(0, 10);
 
 async function fetchWithTimeout(url) {
   let lastError;
@@ -299,29 +161,22 @@ function tuesdayOf(date) {
 
 function familyWorshipFor(date) {
   const tuesday = tuesdayOf(date);
-  const weeks = Math.max(0, Math.floor((tuesday - familyStart) / (7 * 24 * 60 * 60 * 1000)));
-  const item = familyCatalog[weeks % familyCatalog.length];
+  const weeks = Math.floor((tuesday - familyStart) / (7 * 86400000));
+  const item = familyCatalog[weeks];
+  if (!item) return null;
   return { ...item, weekOf: tuesday.toISOString().slice(0, 10), sequence: weeks + 1, scheduleThrough: familyEnd };
 }
 
 function familyUpcomingFor(date, count = familyCatalog.length) {
   const current = tuesdayOf(date);
-  return Array.from({ length: count }, (_, index) => {
-    const next = new Date(current);
-    next.setUTCDate(next.getUTCDate() + (index * 7));
-    return familyWorshipFor(next);
-  });
+  return familyScheduleFor().filter(item => item.weekOf >= current.toISOString().slice(0, 10)).slice(0, count);
 }
 
-// Full dated library, including earlier weeks, allows swapping the current
-// study with the lesson programmed for any other date.
-function familyScheduleFor(date = familyStart) {
-  const end = new Date(Math.max(Date.parse(familyEnd), tuesdayOf(date).getTime()+54*7*86400000));
-  const weeks = Math.floor((end - familyStart) / (7 * 86400000)) + 1;
-  return Array.from({ length: weeks }, (_, index) => {
+function familyScheduleFor() {
+  return familyCatalog.map((_, index) => {
     const slot = new Date(familyStart);
     slot.setUTCDate(slot.getUTCDate() + index * 7);
-    return {...familyWorshipFor(slot),scheduleThrough:end.toISOString().slice(0,10)};
+    return familyWorshipFor(slot);
   });
 }
 
@@ -336,7 +191,7 @@ async function getOpenGraphImage(url) {
 }
 
 async function addFamilyVisuals(item) {
-  const publicationImageUrl = item.coverUrl || await getOpenGraphImage(item.articleUrl).catch(() => null);
+  const publicationImageUrl = item.coverUrl || (item.articleUrl.includes('/biblia/biblia-de-estudo/livros/') ? null : await getOpenGraphImage(item.articleUrl).catch(() => null));
   const videoImageUrl = !item.videoUrl ? null : item.videoUrl === item.articleUrl
     ? publicationImageUrl
     : await getOpenGraphImage(item.videoUrl).catch(() => null);
@@ -804,7 +659,7 @@ const content = {
   previousUpdatedAt: previous.updatedAt || null, errors,
   updateHealth: {
     expected: { daily: expectedDaily, midweek: expectedMidweek, watchtower: expectedWatchtowerWeek, watchtowerNext: followingWeek, family: currentWeek },
-    actual: { daily: daily.date, midweek: midweekStudy.weekOf, watchtower: watchtower.weekOf, watchtowerNext: watchtowerNext?.weekOf || null, family: familyWorship.weekOf }
+    actual: { daily: daily.date, midweek: midweekStudy.weekOf, watchtower: watchtower.weekOf, watchtowerNext: watchtowerNext?.weekOf || null, family: familyWorship?.weekOf || null }
   }
 };
 await mkdir(new URL('../data/', import.meta.url), { recursive: true });

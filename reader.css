@@ -3711,3 +3711,21 @@ body .app .main .page[data-reader-page="today"] .today-feature-card:is(:hover,:f
 #midweek-content .life-video-poster:hover::after {background-color:#0d202a;border-color:var(--copper)}
 
 #midweek-content .congregation-content-paragraph .study-paragraph-index {display:inline-block;min-width:1.75em;padding:2px 5px;border-radius:7px;background:#294956;color:var(--copper);text-align:center;font:700 .9rem/1.6 var(--ui);margin-right:9px}
+
+/* Estudo escrito: tipografia de leitura, sem alterar a identidade dos cartões. */
+[data-reader-page="family"] .family-written-study{padding:clamp(18px,4vw,38px);border-top:1px solid var(--line, #70809055)}
+[data-reader-page="family"] .family-written-study[hidden]{display:none}
+[data-reader-page="family"] .family-study-body{display:grid;gap:22px;max-width:78ch;margin:0 auto}
+[data-reader-page="family"] .family-study-body h3{font-size:1.15rem;margin:0 0 9px;line-height:1.4;color:inherit}
+[data-reader-page="family"] .family-study-body p,[data-reader-page="family"] .family-study-body li{font-size:1rem;line-height:1.75;color:inherit;overflow-wrap:anywhere}
+[data-reader-page="family"] .family-study-body p{margin:0 0 .65em}
+[data-reader-page="family"] .family-study-body ol{margin:0;padding-left:1.4em}
+[data-reader-page="family"] .family-study-body li+li{margin-top:.55em}
+[data-reader-page="family"] .family-study-note{font-size:.82rem!important;opacity:.8}
+[data-reader-page="family"] .family-plan-preview{grid-column:1/-1;width:100%;min-width:0;flex:0 0 100%;border-top:1px solid var(--line,#70809055);padding-top:12px}
+[data-reader-page="family"] .family-plan-preview summary{cursor:pointer;font-weight:600}
+[data-reader-page="family"] .family-plan-preview[open] summary{margin-bottom:16px}
+[data-reader-page="family"] .family-plan-preview>.family-study-body{margin-top:14px}
+@media print{[data-reader-page="family"] .family-written-study{padding:12px 0}}
+
+[data-reader-page="family"] .family-plan-item{flex-wrap:wrap}
