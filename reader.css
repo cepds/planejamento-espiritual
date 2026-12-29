@@ -3413,3 +3413,37 @@ body .app .main .page[data-reader-page="today"] .event-next-feature {
 body .app .main .page[data-reader-page="today"] .today-feature-card:is(:hover,:focus-visible) {
   border-color:#80a3ae;
 }
+
+/* A Sentinela · leitura bíblica */
+#watchtower-content .study-scripture {
+  margin:clamp(22px,3vw,32px) 0;
+  padding:clamp(18px,3vw,30px);
+  background:#102630;
+  border:1px solid #34515c;
+  border-inline-start:3px solid #e88f56;
+  border-radius:14px;
+  break-inside:avoid;
+}
+#watchtower-content .scripture-reference {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin:0 0 12px;
+  font:650 1.05rem/1.4 var(--ui);
+  color:var(--copper);
+  letter-spacing:.01em;
+}
+#watchtower-content .scripture-reference::before {
+  content:"";
+  flex:0 0 21px;
+  height:21px;
+  background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffb27e' stroke-width='1.7' stroke-linejoin='round'%3E%3Cpath d='M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14'/%3E%3C/svg%3E");
+}
+#watchtower-content .scripture-text {
+  margin:0;
+  font:400 clamp(1.16rem,1.5vw,1.32rem)/1.68 var(--book);
+  color:#f1eee7;
+  text-align:start;
+  text-wrap:pretty;
+  overflow-wrap:anywhere;
+}

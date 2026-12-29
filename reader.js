@@ -390,12 +390,12 @@
         container.append(card);
       } else if (/^\[Leitura do texto de\]/i.test(text)) {
         const scripture = studyEl('blockquote', 'study-scripture');
-        const cleaned = text.replace(/^\[Leitura do texto de\]\s*/i, '');
-        const separator = cleaned.indexOf(':');
-        if (separator > 0) {
-          scripture.append(studyEl('strong', '', cleaned.slice(0, separator)));
-          scripture.append(studyEl('p', '', cleaned.slice(separator + 1).trim()));
-        } else scripture.append(studyEl('p', '', cleaned));
+        const cleaned = text.replace(/^\[Leitura do texto de\]\s*/i, '')
+          .replace(/\s*\[Fim da leitura\.?\]/gi, '').trim();
+        // O primeiro ":" pertence ao capítulo e versículo (Atos 17:10, 11).
+        const passage = cleaned.match(/^(.+?\d+\s*:\s*\d+[^:]*):\s*([\s\S]+)$/);
+        if (passage) scripture.append(studyEl('strong', 'scripture-reference', passage[1].trim()));
+        scripture.append(studyEl('p', 'scripture-text', passage ? passage[2].trim() : cleaned));
         container.append(scripture);
       } else if (/^\[Imagem:\]/i.test(text)) {
         const description = text.replace(/^\[Imagem:\]\s*/i, '').trim();
