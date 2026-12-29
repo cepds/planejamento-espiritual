@@ -3447,3 +3447,58 @@ body .app .main .page[data-reader-page="today"] .today-feature-card:is(:hover,:f
   text-wrap:pretty;
   overflow-wrap:anywhere;
 }
+
+/* A Sentinela: perguntas, seções e numeração */
+#watchtower-content .study-question {
+  align-items:flex-start;
+  gap:14px;
+  margin:32px 0 12px;
+  padding:clamp(16px,2vw,23px);
+  background:#213e49;
+  border:1px solid #365965;
+  border-radius:15px;
+}
+#watchtower-content .study-question-number,
+#watchtower-content .study-paragraph-index {
+  display:inline-grid;
+  place-items:center;
+  font:700 .9rem/1 var(--ui);
+  font-variant-numeric:tabular-nums;
+  min-width:1.9rem;
+  min-height:1.9rem;
+  border-radius:9px;
+  background:#294956;
+  color:#ffb881;
+}
+#watchtower-content .study-question-number {
+  flex:0 0 auto;
+  white-space:nowrap;
+  padding:0 9px;
+  background:#ffb27e;
+  color:#182d36;
+}
+#watchtower-content .study-question-text {
+  margin:0;
+  font:600 clamp(1.04rem,1.4vw,1.16rem)/1.58 var(--ui);
+  color:#f6f6f2;
+  text-wrap:pretty;
+}
+#watchtower-content .study-paragraph-index {margin-right:10px;vertical-align:.08em}
+#watchtower-content .study-section-title {
+  padding:20px 22px;
+  margin:42px 0 20px;
+  border:1px solid #34515c;
+  border-left:4px solid var(--copper);
+  border-radius:13px;
+  background:#102630;
+  color:#f5f2ed;
+  font:600 clamp(1.2rem,2vw,1.55rem)/1.35 var(--book);
+  text-wrap:balance;
+  letter-spacing:0;
+}
+#watchtower-content .study-question + .study-comment-box {margin-top:0}
+#watchtower-content .study-comment-box:focus-within {border-color:var(--copper)}
+@media(max-width:520px) {
+  #watchtower-content .study-question {flex-direction:column;gap:9px}
+  #watchtower-content .study-section-title {padding:16px}
+}

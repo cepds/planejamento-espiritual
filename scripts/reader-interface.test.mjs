@@ -51,7 +51,7 @@ test('agenda no canto permite eventos e mantém dados do formato anterior', () =
 });
 
 test('versões do cache acompanham CSS e JS da página', () => {
-  for (const file of ['reader.js?v=30', 'reader.css?v=43', 'public-events.js?v=12', 'event-programs.js?v=2']) {
+  for (const file of ['reader.js?v=31', 'reader.css?v=44', 'public-events.js?v=12', 'event-programs.js?v=2']) {
     assert.ok(html.includes(file));
     assert.ok(worker.includes(file));
   }
@@ -150,17 +150,18 @@ test('meio de semana e fim de semana aparecem em abas separadas', () => {
   assert.doesNotMatch(meetingNav, /data-scroll-to/);
 });
 
-test('comentários são criados acima de cada parágrafo da Sentinela e não no meio de semana', () => {
+test('comentários são criados acima de cada grupo de parágrafos da Sentinela e não no meio de semana', () => {
   const section = reader.slice(reader.indexOf('function renderWatchtowerReading('), reader.indexOf('function renderMidweekReading('));
-  const before = section.indexOf('container.append(createWatchtowerComment(numbered[1]))');
+  assert.ok(section.includes('indexNumber < groupStart || indexNumber > groupEnd'));
+  const before = section.indexOf('container.append(createWatchtowerComment(numbered[1], String(groupEnd)))');
   const after = section.indexOf('container.append(paragraph)', before);
   assert.ok(before >= 0 && after > before, 'campo deve vir antes do parágrafo');
   const midweek = reader.slice(reader.indexOf('function renderMidweekReading('));
   assert.doesNotMatch(midweek, /createWatchtowerComment/);
-  assert.match(reader, /function createWatchtowerComment\(number\)/);
+  assert.match(reader, /function createWatchtowerComment\(number, last = number\)/);
   assert.match(reader, /field\.placeholder = 'Escreva seu comentário…'/);
   assert.match(reader, /field\.addEventListener\('input'/);
-  assert.match(reader, /field\.value = currentWatchtowerComments\[number\]/);
+  assert.match(reader, /field\.value = group\.map\(key => currentWatchtowerComments\[key\]\)/);
   assert.match(reader, /function resizeWatchtowerComment/);
   assert.match(reader, /field\.scrollHeight/);
   assert.match(css, /\.study-comment-input/);
@@ -599,7 +600,7 @@ test('nova lateral premium preserva rotas e exibe o ícone aprovado', async () =
   const svg = await read('icons/planejamento-espiritual.svg');
   assert.match(svg, /<svg/);
   assert.match(svg, /Planejamento Espiritual/);
-  assert.match(worker, /v62-leitura-biblica/);
+  assert.match(worker, /v63-perguntas/);
   assert.match(worker, /\/icons\/pe-cobre\.png/);
 });
 
@@ -661,7 +662,7 @@ test('A Sentinela tem pré-carregamento semanal e vira na segunda sem depender d
   assert.match(reader,/renderWatchtowerOnly\(incoming\)/);
   assert.match(updater,/watchtowerNext = await getWatchtowerStudy\(followingMonday\)/);
   assert.match(updater,/watchtower, watchtowerNext, covers/);
-  assert.match(html,/reader\.js\?v=30/);
+  assert.match(html,/reader\.js\?v=31/);
 });
 
 test('próximo evento permanece em Hoje e agenda completa na nova aba',()=>{const today=html.slice(html.indexOf('data-reader-page="today"'),html.indexOf('data-reader-page="meetings"'));assert.match(today,/id="event-next"/);assert.match(today,/href="#events"/);assert.match(html,/id="agenda-events-list"/);assert.match(html,/id="event-list"/);assert.match(events,/renderDashboard\(upcomingEvents\(ordered\)\)/);});

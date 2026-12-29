@@ -296,9 +296,11 @@
     field.style.height = Math.max(76, field.scrollHeight) + 'px';
   }
 
-  function createWatchtowerComment(number) {
+  function createWatchtowerComment(number, last = number) {
+    const group = Array.from({ length: Number(last) - Number(number) + 1 }, (_, i) => String(Number(number) + i));
+    const scope = group.length > 1 ? 'parágrafos ' + number + '–' + last : 'parágrafo ' + number;
     const wrapper = studyEl('div', 'study-comment-box');
-    const label = studyEl('label', 'study-comment-label', 'Meu comentário · parágrafo ' + number);
+    const label = studyEl('label', 'study-comment-label', 'Meu comentário · ' + scope);
     const field = studyEl('textarea', 'study-comment-input');
     const id = 'watchtower-comment-' + number;
     field.id = id;
@@ -307,10 +309,12 @@
     field.setAttribute('autocapitalize', 'sentences');
     field.setAttribute('aria-describedby', 'watchtower-comment-status');
     field.placeholder = 'Escreva seu comentário…';
-    field.value = currentWatchtowerComments[number] || '';
+    field.value = group.map(key => currentWatchtowerComments[key]).filter(Boolean).join('\n\n');
     label.htmlFor = id;
     field.addEventListener('input', () => {
       resizeWatchtowerComment(field);
+      // Só consolidar os registros antigos após a primeira edição do campo conjunto.
+      for (const key of group.slice(1)) delete currentWatchtowerComments[key];
       saveWatchtowerComment(number, field.value);
     });
     wrapper.append(label, field);
@@ -363,9 +367,11 @@
     let review = null;
     let reviewList = null;
     let reviewQuestionIndex = 0;
+    let groupStart = 0;
+    let groupEnd = 0;
     for (let index = 0; index < paragraphs.length; index++) {
       const text = paragraphs[index];
-      const question = text.match(/^Pergunta\s+(\d+(?:\s*(?:a|e|[-–])\s*\d+)?)\.\s*(.+)$/i);
+      const question = text.match(/^Perguntas?\s+(\d+(?:\s*(?:a|e|[-–—])\s*\d+)?)\.\s*(.+)$/i);
       const numbered = text.match(/^(\d{1,2})\s+([\s\S]+)$/);
       if (/^\[Quadro\]\s*Como responderia\?/i.test(text)) {
         review = studyEl('section', 'study-review');
@@ -384,8 +390,11 @@
           reviewList.append(item);
         }
       } else if (question) {
+        const numbers = question[1].match(/\d+/g).map(Number);
+        groupStart = numbers[0];
+        groupEnd = Math.max(groupStart, numbers[1] || groupStart);
         const card = studyEl('div', 'study-question');
-        card.append(studyEl('span', 'study-question-number', question[1].replace(/\s+a\s+/i, '–')));
+        card.append(studyEl('span', 'study-question-number', numbers.join('–')));
         card.append(studyEl('p', 'study-question-text', question[2]));
         container.append(card);
       } else if (/^\[Leitura do texto de\]/i.test(text)) {
@@ -420,8 +429,12 @@
       } else if (/^Cântico\s+\d+/i.test(text)) {
         container.append(studyEl('p', 'study-song', text));
       } else if (numbered) {
-        // O comentário aparece imediatamente antes do parágrafo correspondente.
-        container.append(createWatchtowerComment(numbered[1]));
+        const indexNumber = Number(numbered[1]);
+        if (indexNumber === groupStart) {
+          container.append(createWatchtowerComment(numbered[1], String(groupEnd)));
+        } else if (indexNumber < groupStart || indexNumber > groupEnd) {
+          container.append(createWatchtowerComment(numbered[1]));
+        }
         const paragraph = studyEl('p', 'study-numbered-paragraph');
         paragraph.append(studyEl('span', 'study-paragraph-index', numbered[1]));
         paragraph.append(document.createTextNode(numbered[2]));
