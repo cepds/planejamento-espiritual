@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-29T19:26:25.530Z",
+  "updatedAt": "2026-12-29T19:33:25.690Z",
   "timezone": "America/Sao_Paulo",
   "updateRules": {
     "daily": "00:00 de Brasília, com leituras antecipadas",
@@ -61,14 +61,15 @@
     "coverUrl": "https://cfp2.jw-cdn.org/a/f024b4/1/ir/mwb_T_202611_lg.jpg",
     "url": "https://wol.jw.org/pt/wol/meetings/r5/lp-t/2026/53",
     "congregationStudy": {
+      "supplements": [],
       "bookCode": "wcg",
       "reference": "wcg capítulo23",
       "bookTitle": "Ande Corajosamente com Deus",
       "chapters": [
         {
           "number": 23,
+          "name": "DAVI",
           "title": "Ele enfrentou um gigante",
-          "url": "https://wol.jw.org/pt/wol/d/r5/lp-t/1102025923",
           "content": [
             {
               "kind": "paragraph",
@@ -91,7 +92,7 @@
               "text": "Ao entrar no vale, Davi parou em um riacho para pegar cinco pedras lisas. Daí, ele foi em direção ao seu gigantesco inimigo no campo de batalha. Assim que viu o rapaz, Golias começou a gritar e a zombar dele por vir lutar “com um pedaço de pau”, provavelmente se referindo ao cajado de Davi. Talvez Golias não tivesse visto a funda, uma arma que, na mão de uma pessoa habilidosa, podia fazer grandes estragos. O gigante “amaldiçoou Davi invocando os seus deuses” e prometeu dar o corpo dele para as aves e os animais selvagens."
             },
             {
-              "kind": "paragraph",
+              "kind": "highlight",
               "text": "Quando era jovem, Davi enfrentou um inimigo gigantesco para defender o nome de Jeová"
             },
             {
@@ -103,12 +104,33 @@
               "text": "Davi começou a correr em direção a Golias. Abrindo a bolsa, ele escolheu uma pedra, colocou na funda e começou a girá-la no ar. Caso Golias tenha visto a funda só nesse momento, era tarde demais. Davi lançou a pedra, que voou com força e afundou na testa de Golias. O gigante caiu “com o rosto no chão”. Davi correu até Golias, pegou a espada dele e cortou a cabeça daquele gigante. Daí, o exército de Israel ficou cheio de coragem. Os homens começaram a gritar e a atacar os filisteus. O povo de Deus teve uma grande vitória naquele dia. O exemplo do jovem Davi deu a eles a coragem que precisavam e continua a nos dar coragem hoje."
             },
             {
+              "kind": "image",
+              "text": "",
+              "alt": "Davi girando no alto uma funda com uma pedra e correndo em direção a Golias. Golias, acompanhado de seu escudeiro, avança em direção a Davi e zomba dele.",
+              "credit": "",
+              "url": "https://cms-imgp.jw-cdn.org/img/p/1102025923/univ/art/1102025923_univ_cnt_1_xl.jpg"
+            },
+            {
               "kind": "heading",
               "text": "Leia o relato na Bíblia:"
             },
             {
               "kind": "paragraph",
-              "text": "1 Samuel 16:13, 18, 19; 17:1-54"
+              "text": "1 Samuel 16:13, 18, 19; 17:1-54",
+              "emphasis": [
+                {
+                  "tag": "strong",
+                  "text": "1 Samuel 16:13,"
+                },
+                {
+                  "tag": "strong",
+                  "text": "18, 19;"
+                },
+                {
+                  "tag": "strong",
+                  "text": "17:1-54"
+                }
+              ]
             },
             {
               "kind": "heading",
@@ -128,11 +150,25 @@
             },
             {
               "kind": "question",
-              "text": "2. O que prova que este relato realmente aconteceu? ( wp16.5 13 ) A Sua resposta Collection the Israel Antiquities Authority. Photo © The Israel Museum, by Meidad Suchowolski Imagem A : Fragmento com mais de 2 .800 anos que faz referência à “Casa de Davi”"
+              "text": "2. O que prova que este relato realmente aconteceu? ( wp16.5 13 ) A"
+            },
+            {
+              "kind": "image",
+              "text": "Imagem A: Fragmento com mais de 2.800 anos que faz referência à “Casa de Davi”",
+              "alt": "",
+              "credit": "Collection the Israel Antiquities Authority. Photo © The Israel Museum, by Meidad Suchowolski",
+              "url": "https://cms-imgp.jw-cdn.org/img/p/1102025923/univ/art/1102025923_univ_cnt_2_xl.jpg"
             },
             {
               "kind": "question",
-              "text": "3. Como era a vida de Davi quando ele era pastor? ( w11 1/9 27 § 1–28 § 1 ) B Sua resposta Todd Bolen/​BiblePlaces.com Imagem B"
+              "text": "3. Como era a vida de Davi quando ele era pastor? ( w11 1/9 27 § 1–28 § 1 ) B"
+            },
+            {
+              "kind": "image",
+              "text": "Imagem B",
+              "alt": "Um pastor com seu rebanho de ovelhas em uma vasta encosta verde no campo.",
+              "credit": "Todd Bolen/​BiblePlaces.com",
+              "url": "https://cms-imgp.jw-cdn.org/img/p/1102025923/univ/art/1102025923_univ_cnt_3_xl.jpg"
             },
             {
               "kind": "question",
@@ -143,8 +179,19 @@
               "text": "Medite no que aprendeu"
             },
             {
+              "kind": "paragraph",
+              "text": "Como o exemplo de Davi pode ajudar você a lutar contra . . ."
+            },
+            {
               "kind": "question",
-              "text": "Como o exemplo de Davi pode ajudar você a lutar contra . . . seus medos?"
+              "text": "seus medos? C"
+            },
+            {
+              "kind": "image",
+              "text": "Imagem C",
+              "alt": "Um jovem na sala de aula escutando respeitosamente seu professor de ciências, que está fazendo uma pergunta diretamente para ele enquanto segura um crânio. No fundo da sala de aula, há um cartaz com uma representação dos estágios da evolução humana.",
+              "credit": "",
+              "url": "https://cms-imgp.jw-cdn.org/img/p/1102025923/univ/art/1102025923_univ_cnt_4_xl.jpg"
             },
             {
               "kind": "question",
@@ -173,28 +220,10 @@
             {
               "kind": "question",
               "text": "Quando Davi for ressuscitado, o que eu gostaria de perguntar para ele sobre esse período de sua vida?"
-            },
-            {
-              "kind": "heading",
-              "text": "Aprenda mais"
-            },
-            {
-              "kind": "paragraph",
-              "text": "Nesta música para crianças, veja o que fez de Davi um homem tão corajoso."
-            },
-            {
-              "kind": "paragraph",
-              "text": "Davi é um exemplo para os jovens (2:35)"
-            },
-            {
-              "kind": "paragraph",
-              "text": "Como os irmãos podem conquistar e manter o respeito de outros, assim como Davi?"
-            },
-            {
-              "kind": "paragraph",
-              "text": "“Jovens — Como vocês podem ganhar a confiança de outros?” ( w21.03 2-5 §§ 1-11)"
             }
-          ]
+          ],
+          "sourceNumber": 23,
+          "url": "https://www.jw.org/pt/biblioteca/livros/ande-corajosamente-com-deus/reis-ate-reconstrucao-de-jerusalem/davi-enfrentou-um-gigante/"
         }
       ],
       "bookUrl": "https://www.jw.org/pt/biblioteca/livros/ande-corajosamente-com-deus/",
@@ -1589,7 +1618,7 @@
       "readingUrl": null
     }
   ],
-  "previousUpdatedAt": "2026-12-29T19:16:43.638Z",
+  "previousUpdatedAt": "2026-12-29T19:26:25.530Z",
   "errors": [],
   "updateHealth": {
     "expected": {
