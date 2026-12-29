@@ -348,21 +348,29 @@ function issueCode(date, offset = 0) {
 }
 
 function studyRange(title) {
-  const normalized = decodeHtml(title).toLowerCase()
+  const normalized = decodeHtml(String(title || '')).toLowerCase()
     .replace(/&(?:ndash|mdash);|&#(?:8211|8212|x2013|x2014);/gi, '–')
+    .replace(/&(?:ordm|deg);|&#(?:186|176|xba|xb0);/gi, 'º')
+    .replace(/&#(?:160|8239|xa0|x202f);/gi, ' ')
     .replace(/\s+/g, ' ').trim();
-  const match = normalized.match(/^(\d{1,2})(?:\s*\.?\s*[º°])?(?:\s+de\s+([a-zç]+))?\s*(?:a|[-–—])\s*(\d{1,2})(?:\s*\.?\s*[º°])?\s+de\s+([a-zç]+)\s+de\s+(\d{4})\b/i);
+  const match = normalized.match(/^(\d{1,2})(?:\s*\.?\s*[º°])?(?:\s+de\s+([a-zç]+)(?:\s+de\s+(\d{4}))?)?\s*(?:a|até|[-–—−])\s*(\d{1,2})(?:\s*\.?\s*[º°])?\s+de\s+([a-zç]+)\s+de\s+(\d{4})\b/i);
   if (!match) return null;
-  const [, startDay, explicitStartMonth, endDay, endMonthName, endYearText] = match;
+  const [, startDay, explicitStartMonth, explicitStartYear, endDay, endMonthName, endYearText] = match;
   const endMonth = months.indexOf(endMonthName);
   const startMonth = months.indexOf(explicitStartMonth || endMonthName);
   if (startMonth < 0 || endMonth < 0) return null;
   const endYear = Number(endYearText);
-  const startYear = startMonth > endMonth ? endYear - 1 : endYear;
+  const startYear = explicitStartYear ? Number(explicitStartYear) : startMonth > endMonth ? endYear - 1 : endYear;
   const start = new Date(Date.UTC(startYear, startMonth, Number(startDay)));
   const end = new Date(Date.UTC(endYear, endMonth, Number(endDay)));
   if (start.getUTCDate() !== Number(startDay) || end.getUTCDate() !== Number(endDay) || start > end) return null;
   return { start, end };
+}
+
+function matchesStudyWeek(title, monday) {
+  const range = studyRange(title);
+  return Boolean(range && range.start.getTime() === monday.getTime() &&
+    range.end.getTime() - range.start.getTime() === 6 * 86400000);
 }
 
 function rangeIncludes(title, date) {
@@ -529,10 +537,13 @@ async function getWatchtowerStudy(date) {
   let selected;
   for (const result of mediaResults) {
     if (result.status !== 'fulfilled') continue;
-    const file = result.value.media.files?.T?.RTF?.find((item) => item.hasTrack && rangeIncludes(item.title, monday));
+    const file = result.value.media.files?.T?.RTF?.find((item) => item.hasTrack && item.file?.url && matchesStudyWeek(item.title, monday));
     if (file) { selected = { ...result.value, file }; break; }
   }
-  if (!selected) throw new Error(`Estudo de A Sentinela da semana de ${monday.toISOString().slice(0, 10)} não encontrado no JW.org.`);
+  if (!selected) {
+    const available = mediaResults.filter(result => result.status === 'fulfilled').length;
+    throw new Error(`Estudo de A Sentinela da semana de ${monday.toISOString().slice(0, 10)} não encontrado no JW.org (respostas de edições: ${available}/${mediaResults.length}).`);
+  }
   const fullTitle = decodeHtml(selected.file.title);
   const title = fullTitle.includes(':') ? fullTitle.split(':').slice(1).join(':').trim() : fullTitle;
   const rtf = await (await fetchWithTimeout(selected.file.file.url)).text();
@@ -567,6 +578,15 @@ async function getWatchtowerStudy(date) {
   };
 }
 
+async function retryStudy(operation, delay = ms => new Promise(resolve => setTimeout(resolve, ms))) {
+  try { return await operation(); }
+  catch (error) {
+    console.warn('A Sentinela: primeira tentativa indisponível; repetindo a consulta.');
+    await delay(2500);
+    return operation();
+  }
+}
+
 function nextDates(date, count) {
   return Array.from({ length: count }, (_, index) => {
     const next = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
@@ -596,7 +616,9 @@ function resolveContentUpdates(previous, outcomes, expected) {
     if (outcome?.status === 'fulfilled' && valid(outcome.value)) return outcome.value;
     const reason = outcome?.status === 'rejected' ? outcome.reason?.message || String(outcome.reason) : 'dados inválidos ou semana divergente';
     if (!valid(fallback, false)) throw new Error(label + ': falha na atualização, sem conteúdo anterior válido. ' + reason);
-    errors.push(label + ' não atualizado: ' + reason);
+    // A cópia antecipada da data exata continua válida; não confundir com conteúdo vencido.
+    if (!valid(fallback)) errors.push(label + ' não atualizado: ' + reason);
+    else console.warn(label + ': fonte indisponível; usada cópia validada da data correta.');
     return fallback;
   }
   const daily = useLatest(0, 'Texto diário', (v, requireCurrent = true) => Boolean(v?.date && v?.verse && v?.reference && v?.content &&
@@ -617,21 +639,21 @@ if (Number.isNaN(now.getTime())) throw new Error(`Data de validação inválida:
 const previous = JSON.parse(await readFile(contentFile, 'utf8'));
 const meetingTarget = midweekTargetDate(now);
 const watchtowerTarget = mondayOf(now);
-const outcomes = await Promise.allSettled([
-  getDaily(now), getMeeting(meetingTarget), getWatchtowerStudy(watchtowerTarget)
-]);
 const expectedWatchtowerWeek = watchtowerTarget.toISOString().slice(0, 10);
-// A edição da próxima semana pode já ter sido pré-carregada no domingo.
-// Se a API falhar depois da virada, esta é a cópia correta para usar.
-const preloadedCurrent = previous.watchtowerNext?.weekOf === expectedWatchtowerWeek &&
-  previous.watchtowerNext.title && previous.watchtowerNext.theme &&
-  previous.watchtowerNext.objective && previous.watchtowerNext.content
-  ? previous.watchtowerNext : null;
+const expectedDaily = now.toISOString().slice(0, 10);
+const expectedMidweek = meetingTarget.toISOString().slice(0, 10);
+const cachedDaily = [previous.daily, ...(Array.isArray(previous.dailyReadings) ? previous.dailyReadings : [])]
+  .find(item => item?.date === expectedDaily && item.verse && item.reference && item.content);
+const preloadedCurrent = [previous.watchtower, previous.watchtowerNext].find(item =>
+  item?.weekOf === expectedWatchtowerWeek && item.title && item.theme && item.objective && item.content);
+// Uma segunda tentativa é restrita ao estudo atual, sem repetir os outros downloads.
+const outcomes = await Promise.allSettled([
+  getDaily(now), getMeeting(meetingTarget),
+  preloadedCurrent ? Promise.resolve(preloadedCurrent) : retryStudy(() => getWatchtowerStudy(watchtowerTarget))
+]);
 const { daily, meeting, midweekStudy, watchtower, errors } = resolveContentUpdates(
-  { ...previous, watchtower: preloadedCurrent || previous.watchtower }, outcomes, {
-    daily: now.toISOString().slice(0, 10),
-    midweek: meetingTarget.toISOString().slice(0, 10),
-    watchtower: expectedWatchtowerWeek
+  { ...previous, daily: cachedDaily || previous.daily, watchtower: preloadedCurrent || previous.watchtower }, outcomes, {
+    daily: expectedDaily, midweek: expectedMidweek, watchtower: expectedWatchtowerWeek
   });
 // Publique antecipadamente os próximos dias: no navegador a troca pode
 // acontecer às 00:00 mesmo quando o agendador externo atrasa.
@@ -694,7 +716,11 @@ const content = {
   updateRules: { daily: '00:00 de Brasília, com leituras antecipadas', midweek: 'toda sexta-feira para a próxima semana', watchtower: 'toda segunda-feira', familyWorship: 'toda terça-feira' },
   daily, dailyReadings, meeting, midweekStudy, watchtower, watchtowerNext, covers, familyWorship, familyUpcoming,
   familySchedule,
-  previousUpdatedAt: previous.updatedAt || null, errors
+  previousUpdatedAt: previous.updatedAt || null, errors,
+  updateHealth: {
+    expected: { daily: expectedDaily, midweek: expectedMidweek, watchtower: expectedWatchtowerWeek, watchtowerNext: followingWeek, family: currentWeek },
+    actual: { daily: daily.date, midweek: midweekStudy.weekOf, watchtower: watchtower.weekOf, watchtowerNext: watchtowerNext?.weekOf || null, family: familyWorship.weekOf }
+  }
 };
 await mkdir(new URL('../data/', import.meta.url), { recursive: true });
 await writeFile(contentFile, `${JSON.stringify(content, null, 2)}\n`, 'utf8');
@@ -702,4 +728,4 @@ console.log(`Conteúdo salvo: texto ${daily.date}; apostila ${meeting.weekOf}; S
 if (errors.length) console.warn('Atualização parcial: ' + errors.join('; '));
 }
 
-export { resolveContentUpdates, studyRange, rangeIncludes, familyCatalog, familyWorshipFor, familyUpcomingFor, familyScheduleFor, dailyHeadingPattern, nextDates, mergeDailyReadings, dateInSaoPaulo, midweekTargetDate, mondayOf, tuesdayOf };
+export { resolveContentUpdates, studyRange, rangeIncludes, matchesStudyWeek, retryStudy, familyCatalog, familyWorshipFor, familyUpcomingFor, familyScheduleFor, dailyHeadingPattern, nextDates, mergeDailyReadings, dateInSaoPaulo, midweekTargetDate, mondayOf, tuesdayOf };

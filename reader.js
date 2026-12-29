@@ -962,6 +962,35 @@
     return current.toISOString().slice(0, 10);
   }
 
+  function weekRangeLabel(week) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(week)) return '';
+    const end = new Date(week + 'T00:00:00Z');
+    end.setUTCDate(end.getUTCDate() + 6);
+    return asDate(week) + ' – ' + asDate(end.toISOString().slice(0,10));
+  }
+
+  function officialMeetingLink(week) {
+    const date = new Date(week + 'T00:00:00Z');
+    if (!Number.isFinite(date.getTime())) return '';
+    date.setUTCDate(date.getUTCDate() + 3);
+    const year = date.getUTCFullYear();
+    const number = Math.ceil(((date - new Date(Date.UTC(year,0,1))) / 86400000 + 1) / 7);
+    return 'https://wol.jw.org/pt/wol/meetings/r5/lp-t/' + year + '/' + number;
+  }
+
+  function midweekTarget(date) {
+    const monday = new Date(watchtowerWeek(date) + 'T00:00:00Z');
+    const day = new Date(date + 'T00:00:00Z').getUTCDay();
+    if (day === 0 || day >= 5) monday.setUTCDate(monday.getUTCDate() + 7);
+    return monday.toISOString().slice(0,10);
+  }
+
+  function familyTarget(date) {
+    const current = new Date(date + 'T00:00:00Z');
+    current.setUTCDate(current.getUTCDate() - (current.getUTCDay()+5)%7);
+    return current.toISOString().slice(0,10);
+  }
+
   function watchtowerForToday(content) {
     const week = watchtowerWeek(brazilDay());
     const options = [content?.watchtower, content?.watchtowerNext];
@@ -970,9 +999,19 @@
   }
 
   let displayedWatchtowerWeek = '';
+  let watchtowerNeedsRefresh = false;
+  let midweekNeedsRefresh = false;
+  let renderedWatchtower = null;
+  let displayedMidweekWeek = '';
+  let displayedFamilyWeek = '';
   function renderWatchtowerOnly(content) {
     const selected = watchtowerForToday(content);
-    displayedWatchtowerWeek = watchtowerWeek(brazilDay());
+    const expectedWeek = watchtowerWeek(brazilDay());
+    watchtowerNeedsRefresh = !selected;
+    // Não recriar campos de comentários se a leitura continua idêntica.
+    if (displayedWatchtowerWeek === expectedWeek && renderedWatchtower === JSON.stringify(selected)) return;
+    displayedWatchtowerWeek = expectedWeek;
+    renderedWatchtower = JSON.stringify(selected);
     const study = selected || {};
     setText('#today-watchtower-title', studyTitle(study.title) ||
       'A Sentinela desta semana ainda não está disponível');
@@ -980,16 +1019,14 @@
     setCover('#today-watchtower-cover', studyImage(study), 'Ilustração do estudo de A Sentinela');
     setText('#watchtower-title', studyTitle(study.title) ||
       'A Sentinela desta semana ainda não está disponível');
-    setText('#watchtower-date', study.title
-      ? studyRangeText(study.title, 'Semana de ' + asDate(displayedWatchtowerWeek))
-      : 'Semana de ' + asDate(displayedWatchtowerWeek));
+    setText('#watchtower-date', weekRangeLabel(displayedWatchtowerWeek));
     setText('#watchtower-theme', study.theme || '');
     setText('#watchtower-objective', study.objective || '');
     setVisible('#watchtower-goal', Boolean(study.objective));
     renderWatchtowerReading(study);
     renderStudyGallery('watchtower', study, 'Estudo de A Sentinela');
     requestAnimationFrame(resizeVisibleWatchtowerComments);
-    setSource('#watchtower-original', study.url || '');
+    setSource('#watchtower-original', study.url || officialMeetingLink(displayedWatchtowerWeek));
   }
 
   const dailyAudio = document.querySelector('#daily-audio-player');
@@ -1057,9 +1094,17 @@
       if (!response.ok) return;
       const incoming = await response.json();
       if (!incoming?.daily) return;
+      if (Date.parse(incoming.updatedAt) < Date.parse(latestContent?.updatedAt)) return;
+      const previous = latestContent;
       latestContent = incoming;
       renderDailyOnly(incoming);
       renderWatchtowerOnly(incoming);
+      if (midweekNeedsRefresh || displayedMidweekWeek !== midweekTarget(brazilDay()) ||
+          JSON.stringify(incoming.midweekStudy) !== JSON.stringify(previous?.midweekStudy)) renderMidweekOnly(incoming);
+      if (displayedFamilyWeek !== familyTarget(brazilDay())) renderFamilyOnly(incoming);
+      setText('#content-updated', incoming.updatedAt
+        ? 'Conteúdo atualizado: ' + new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' }).format(new Date(incoming.updatedAt))
+        : 'Data de atualização não informada.');
     } catch (error) {
       console.warn('Não foi possível atualizar o texto diário neste momento:', error);
     }
@@ -1073,9 +1118,11 @@
       renderDailyOnly(latestContent);
       renderWatchtowerOnly(latestContent);
       void refreshDailyFromSite();
-    } else if (dailyNeedsRefresh && Date.now() - lastDailyRequest >= 300000) {
-      void refreshDailyFromSite();
     }
+    if (displayedMidweekWeek !== midweekTarget(today)) renderMidweekOnly(latestContent);
+    if (displayedFamilyWeek !== familyTarget(today)) renderFamilyOnly(latestContent);
+    if ((dailyNeedsRefresh || watchtowerNeedsRefresh || midweekNeedsRefresh) &&
+        Date.now() - lastDailyRequest >= 300000) void refreshDailyFromSite();
   }
 
   function scheduleDailyMidnightCheck() {
@@ -1087,34 +1134,41 @@
     }, next);
   }
 
-  function render(content) {
-    const meeting = content.meeting || {};
-    const midweek = content.midweekStudy || {};
-    const family = content.familyWorship || {};
-
-    renderDailyOnly(content);
-
-    setText('#today-midweek-title', meeting.treasure || midweek.title || meeting.reading || 'Programação da reunião indisponível.');
+  function renderMidweekOnly(content) {
+    const expected = midweekTarget(brazilDay());
+    displayedMidweekWeek = expected;
+    const valid = content.meeting?.weekOf === expected && content.midweekStudy?.weekOf === expected &&
+      content.midweekStudy.content && content.meeting.reading;
+    midweekNeedsRefresh = !valid;
+    const meeting = valid ? content.meeting : {};
+    const midweek = valid ? content.midweekStudy : {};
+    setText('#today-midweek-title', meeting.treasure || midweek.title || meeting.reading || 'Programação da semana ainda indisponível.');
     setText('#today-midweek-reading', meeting.reading || midweek.title || '');
-    setText('#today-midweek-date', (midweek.weekOf || meeting.weekOf) ? 'Semana de ' + asDate(midweek.weekOf || meeting.weekOf) : '');
+    setText('#today-midweek-date', 'Semana de ' + asDate(expected));
     setCover('#today-midweek-cover', studyImage(midweek), 'Ilustração do tema da reunião de meio de semana');
-
-    renderWatchtowerOnly(content);
-
-    setText('#today-family-title', family.title || 'Adoração em família');
-    setText('#today-family-date', family.weekOf ? 'Semana de ' + asDate(family.weekOf) : '');
-    setCover('#today-family-cover', family.publicationImageUrl, 'Imagem da publicação da adoração em família');
-
-
-    setText('#midweek-title', midweek.title || meeting.reading || 'Reunião de meio de semana');
-    setText('#midweek-date', midweekRangeText(midweek, asDate(midweek.weekOf || meeting.weekOf)));
+    setText('#midweek-title', midweek.title || meeting.reading || 'Programação da semana ainda indisponível.');
+    setText('#midweek-date', weekRangeLabel(expected));
     renderMidweekReading(midweek);
     renderStudyGallery('midweek', midweek, 'Reunião de meio de semana');
-    setSource('#midweek-original', midweek.url);
+    setSource('#midweek-original', midweek.url || officialMeetingLink(expected));
+  }
 
-    // A Sentinela já foi selecionada por semana e exibida acima.
+  function renderFamilyOnly(content) {
+    const expected = familyTarget(brazilDay());
+    displayedFamilyWeek = expected;
+    const family = [content.familyWorship, ...(Array.isArray(content.familySchedule) ? content.familySchedule : []),
+      ...(Array.isArray(content.familyUpcoming) ? content.familyUpcoming : [])].find(item => item?.weekOf === expected);
+    setText('#today-family-title', family?.title || 'Adoração em família');
+    setText('#today-family-date', 'Semana de ' + asDate(expected));
+    setCover('#today-family-cover', family?.publicationImageUrl, 'Imagem da publicação da adoração em família');
+    initializeFamilyPlan({...content, familyWorship: family || content.familyWorship});
+  }
 
-    initializeFamilyPlan(content);
+  function render(content) {
+    renderDailyOnly(content);
+    renderMidweekOnly(content);
+    renderWatchtowerOnly(content);
+    renderFamilyOnly(content);
 
     setText('#content-updated', content.updatedAt
       ? 'Conteúdo atualizado: ' + new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' }).format(new Date(content.updatedAt))

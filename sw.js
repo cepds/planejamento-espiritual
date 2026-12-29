@@ -1,7 +1,14 @@
 const CACHE_PREFIX = 'planejamento-espiritual-shell-';
-const CACHE_NAME = CACHE_PREFIX + 'v49-kokoro-dora';
+const CACHE_NAME = CACHE_PREFIX + 'v50-atualizacao-resiliente';
 const CONTENT_KEY = '/data/content.json';
-const SHELL = ['/', '/index.html', '/reader.css?v=32', '/reader.js?v=24', '/public-events.js?v=11', '/event-programs.js?v=2', '/images/visita-super.jpg', '/images/congresso.svg', '/images/evento-padrao.svg', '/manifest.webmanifest', '/icons/planejamento-espiritual-original.png', '/icons/planejamento-espiritual.svg'];
+const SHELL = ['/', '/index.html', '/reader.css?v=32', '/reader.js?v=25', '/public-events.js?v=11', '/event-programs.js?v=2', '/images/visita-super.jpg', '/images/congresso.svg', '/images/evento-padrao.svg', '/manifest.webmanifest', '/icons/planejamento-espiritual-original.png', '/icons/planejamento-espiritual.svg'];
+
+async function validContent(response) {
+  try {
+    const data = await response.clone().json();
+    return Boolean(data?.daily?.date);
+  } catch { return false; }
+}
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
@@ -9,7 +16,8 @@ self.addEventListener('install', event => {
     await cache.addAll(SHELL);
     try {
       const response = await fetch(CONTENT_KEY, { cache: 'no-store' });
-      if (response.ok && (await response.clone().json()).daily) await cache.put(CONTENT_KEY, response);
+      if (!response.ok || !await validContent(response)) throw Error('Conteúdo indisponível');
+      await cache.put(CONTENT_KEY, response);
     } catch {
       // Keep the most recent cached readings if the device is offline.
       for (const name of (await caches.keys()).filter(key => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)) {
@@ -41,7 +49,7 @@ self.addEventListener('fetch', event => {
     let response;
     try {
       response = await fetch(event.request);
-      if (response.ok) {
+      if (response.ok && (!isContent || await validContent(response))) {
         const cache = await caches.open(CACHE_NAME);
         await cache.put(cacheKey, response.clone()).catch(() => {});
         return response;

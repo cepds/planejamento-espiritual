@@ -162,3 +162,40 @@ test('novo estudo de A Sentinela é selecionado apenas na semana correspondente'
   assert.equal(mondayOf(utcDate('2026-11-29')).toISOString().slice(0,10),'2026-11-23');
   assert.equal(mondayOf(utcDate('2026-11-30')).toISOString().slice(0,10),'2026-11-30');
 });
+
+test('Sentinela reconhece os dois anos explícitos, espaços especiais e ordinais', async () => {
+  const { matchesStudyWeek } = await import('./update-content.mjs');
+  for (const title of [
+    '28 DE DEZEMBRO DE 2026–3 DE JANEIRO DE 2027: Estudo',
+    '28 de dezembro de 2026 a 3 de janeiro de 2027',
+    '28 de dezembro de 2026 &ndash; 3 de janeiro de 2027',
+    '28 de dezembro de 2026&#8211;3 de janeiro de 2027',
+    '28&#160;de dezembro de 2026—3 de janeiro de 2027'
+  ]) {
+    assert.equal(matchesStudyWeek(title, utcDate('2026-12-28')), true, title);
+    assert.equal(rangeIncludes(title, utcDate('2027-01-03')), true);
+    assert.equal(matchesStudyWeek(title, utcDate('2027-01-04')), false);
+  }
+  assert.equal(matchesStudyWeek('28 de dezembro de 2025–3 de janeiro de 2027', utcDate('2026-12-28')),false);
+  assert.equal(matchesStudyWeek('28 de dezembro de 2026–4 de janeiro de 2027', utcDate('2026-12-28')),false);
+  assert.equal(matchesStudyWeek('23 de fevereiro–1.º de março de 2026', utcDate('2026-02-23')),true);
+});
+test('retry do estudo é limitado a duas tentativas', async () => {
+  const { retryStudy }=await import('./update-content.mjs');
+  let attempts=0;
+  assert.equal(await retryStudy(async()=>{if(++attempts===1)throw Error('temporário');return 'ok';},async()=>{}),'ok');
+  assert.equal(attempts,2);
+  attempts=0;
+  await assert.rejects(retryStudy(async()=>{attempts++;throw Error('indisponível');},async()=>{}),/indisponível/);
+  assert.equal(attempts,2);
+});
+test('cópia antecipada da data correta evita falso alerta, sem aceitar semana antiga como atual',async()=>{
+  const {resolveContentUpdates}=await import('./update-content.mjs');
+  const previous={daily:{date:'2026-12-29',verse:'A',reference:'B',content:'C'},
+    meeting:{weekOf:'2026-12-28',reading:'A'},midweekStudy:{weekOf:'2026-12-28',content:'A'},
+    watchtower:{weekOf:'2026-12-28',title:'A',theme:'B',objective:'C',content:'D'}};
+  const rejected=Array.from({length:3},()=>({status:'rejected',reason:Error('temporário')}));
+  const expected={daily:'2026-12-29',midweek:'2026-12-28',watchtower:'2026-12-28'};
+  assert.deepEqual(resolveContentUpdates(previous,rejected,expected).errors,[]);
+  assert.equal(resolveContentUpdates(previous,rejected,{...expected,watchtower:'2027-01-04'}).errors.length,1);
+});

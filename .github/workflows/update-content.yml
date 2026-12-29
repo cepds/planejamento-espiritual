@@ -16,6 +16,8 @@ on:
     - cron: '7 3 * * *'
     - cron: '27 3 * * *'
     - cron: '13 6,9,15,21,23 * * *'
+    # Recuperação adicional na madrugada de segunda-feira, horário de Brasília.
+    - cron: '43 3,4,5 * * 1'
   workflow_dispatch:
 
 permissions:
@@ -128,3 +130,5 @@ jobs:
             echo "::error::Configure FIREBASE_SERVICE_ACCOUNT ou FIREBASE_TOKEN."
             exit 1
           fi
+      - name: Validar conteúdo realmente publicado no Firebase
+        run: node scripts/verify-publication.mjs

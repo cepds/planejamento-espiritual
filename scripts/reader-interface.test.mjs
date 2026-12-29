@@ -51,7 +51,7 @@ test('agenda no canto permite eventos e mantém dados do formato anterior', () =
 });
 
 test('versões do cache acompanham CSS e JS da página', () => {
-  for (const file of ['reader.js?v=24', 'reader.css?v=32', 'public-events.js?v=11', 'event-programs.js?v=2']) {
+  for (const file of ['reader.js?v=25', 'reader.css?v=32', 'public-events.js?v=11', 'event-programs.js?v=2']) {
     assert.ok(html.includes(file));
     assert.ok(worker.includes(file));
   }
@@ -107,7 +107,7 @@ test('Sentinela preserva perguntas e texto completo com apresentação de leitur
   assert.match(reader, /study-scripture/);
   assert.match(reader, /study-review-list/);
   assert.match(reader, /studyIllustration\(images, imageIndex/);
-  assert.match(reader, /studyRangeText\(study.title/);
+  assert.match(reader, /weekRangeLabel\(displayedWatchtowerWeek\)/);
   assert.match(html, /id="watchtower-comment-status"/);
   assert.doesNotMatch(html, /contenteditable/);
 });
@@ -616,7 +616,7 @@ test('nova lateral premium preserva rotas e exibe o ícone aprovado', async () =
   const svg = await read('icons/planejamento-espiritual.svg');
   assert.match(svg, /<svg/);
   assert.match(svg, /Planejamento Espiritual/);
-  assert.match(worker, /v49-kokoro-dora/);
+  assert.match(worker, /v50-atualizacao-resiliente/);
   assert.match(worker, /\/icons\/planejamento-espiritual-original\.png/);
 });
 
@@ -678,7 +678,7 @@ test('A Sentinela tem pré-carregamento semanal e vira na segunda sem depender d
   assert.match(reader,/renderWatchtowerOnly\(incoming\)/);
   assert.match(updater,/watchtowerNext = await getWatchtowerStudy\(followingMonday\)/);
   assert.match(updater,/watchtower, watchtowerNext, covers/);
-  assert.match(html,/reader\.js\?v=24/);
+  assert.match(html,/reader\.js\?v=25/);
 });
 
 test('Agenda compacta preserva acesso à agenda completa e aos eventos',()=>{
@@ -700,4 +700,12 @@ test('Texto Diário tem player Kokoro vinculado à data, sem credenciais no nave
   assert.match(workflow, /scripts\/generate-daily-audio\.mjs/);
   assert.doesNotMatch(workflow, /DAILY_TTS_SERVICE_ACCOUNT/);
   assert.match(html, /Kokoro TTS · Dora · Português/);
+});
+
+test('recuperação automática de leituras semanais ausentes e link oficial de contingência',()=>{
+  assert.match(reader,/dailyNeedsRefresh \|\| watchtowerNeedsRefresh \|\| midweekNeedsRefresh/);
+  assert.match(reader,/study.url \|\| officialMeetingLink\(displayedWatchtowerWeek\)/);
+  assert.match(reader,/content.midweekStudy\?\.weekOf === expected/);
+  assert.match(reader,/function renderFamilyOnly\(content\)/);
+  assert.match(reader,/function weekRangeLabel\(week\)/);
 });
