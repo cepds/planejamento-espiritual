@@ -6,19 +6,13 @@
   "start_url": "/#today",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#003344",
-  "theme_color": "#003344",
+  "background_color": "#0b1014",
+  "theme_color": "#0b1014",
   "icons": [
     {
-      "src": "icons/planejamento-espiritual-original.png",
-      "sizes": "128x128",
+      "src": "icons/pe-cobre.png",
+      "sizes": "1254x1254",
       "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icons/planejamento-espiritual.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
       "purpose": "any"
     }
   ]
