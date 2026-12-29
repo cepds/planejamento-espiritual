@@ -51,7 +51,7 @@ test('agenda no canto permite eventos e mantém dados do formato anterior', () =
 });
 
 test('versões do cache acompanham CSS e JS da página', () => {
-  for (const file of ['reader.js?v=28', 'reader.css?v=34', 'public-events.js?v=11', 'event-programs.js?v=2']) {
+  for (const file of ['reader.js?v=28', 'reader.css?v=35', 'public-events.js?v=11', 'event-programs.js?v=2']) {
     assert.ok(html.includes(file));
     assert.ok(worker.includes(file));
   }
@@ -595,7 +595,7 @@ test('nova lateral premium preserva rotas e exibe o ícone aprovado', async () =
   const choices = [...sidebar.matchAll(/data-reader-link="([^"]+)"/g)].map(item => item[1]);
   assert.deepEqual(choices, ['today', 'meetings', 'daily', 'family', 'emergencies']);
   assert.match(sidebar, /icons\/planejamento-espiritual-original\.png/);
-  assert.match(css, /Sidebar premium — livro, luz e azul profundo/);
+  assert.match(css, /Sidebar premium — água e azul-petróleo/);
   assert.match(css, /\.sidebar \.brand-mark img\{/);
   assert.match(css, /\.sidebar \.nav a\[aria-current="page"\]::after/);
   assert.match(css, /background:linear-gradient\(#fff0c8,#e4ba75\)/);
@@ -616,7 +616,7 @@ test('nova lateral premium preserva rotas e exibe o ícone aprovado', async () =
   const svg = await read('icons/planejamento-espiritual.svg');
   assert.match(svg, /<svg/);
   assert.match(svg, /Planejamento Espiritual/);
-  assert.match(worker, /v53-restaura-visual/);
+  assert.match(worker, /v54-menu-petroleo/);
   assert.match(worker, /\/icons\/planejamento-espiritual-original\.png/);
 });
 
@@ -717,4 +717,13 @@ test('semana da Celebração mostra evento especial sem confundir com falha de c
   assert.match(reader,/renderSpecialMeeting\('watchtower', study\)/);
   assert.match(reader,/renderSpecialMeeting\('midweek', special\)/);
   assert.match(updater,/meetingExceptions: meetingExceptions\(\)/);
+});
+
+test('paleta petróleo limitada ao menu lateral',()=>{
+  const section=css.slice(css.indexOf('/* Sidebar premium — água e azul-petróleo.'),css.indexOf('/* Agenda: programas completos'));
+  assert.match(section,/linear-gradient\(161deg,#064654 0%,#003344/);
+  assert.match(section,/linear-gradient\(118deg,#07505b 0%,#00616b 100%\)/);
+  assert.match(section,/\.sidebar \.nav a\[aria-current="page"\]::after/);
+  assert.match(section,/color:#d5f3f0/);
+  assert.doesNotMatch(section,/body\s*\{|today-feature-card/);
 });

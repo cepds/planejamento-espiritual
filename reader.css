@@ -2381,7 +2381,7 @@ body [data-reader-page="family"] .family-plan-swap:hover{background:#466f9d}
 }
 
 
-/* Sidebar premium — livro, luz e azul profundo.
+/* Sidebar premium — água e azul-petróleo.
    Adaptação responsiva do conceito visual aprovado, sem alterar rotas. */
 @media(min-width:1150px){
   .app{grid-template-columns:308px minmax(0,1fr)}
@@ -2394,11 +2394,11 @@ body [data-reader-page="family"] .family-plan-swap:hover{background:#466f9d}
   isolation:isolate;
   padding:31px 18px 32px;
   background:
-    radial-gradient(ellipse 115% 37% at 103% -7%,rgba(66,151,207,.26) 0%,transparent 73%),
-    radial-gradient(ellipse 85% 62% at 12% 80%,rgba(37,104,158,.12),transparent 74%),
-    linear-gradient(161deg,#173750 0%,#10293e 28%,#0c2236 65%,#0a1e30 100%);
-  border-right:1px solid #3c617d;
-  box-shadow:inset -1px 0 0 rgba(176,220,244,.065),12px 0 35px rgba(1,12,24,.09);
+    radial-gradient(ellipse 115% 37% at 103% -7%,rgba(0,119,129,.29) 0%,transparent 73%),
+    radial-gradient(ellipse 85% 62% at 12% 80%,rgba(0,119,129,.14),transparent 74%),
+    linear-gradient(161deg,#064654 0%,#003344 28%,#082730 65%,#041a23 100%);
+  border-right:1px solid #32636b;
+  box-shadow:inset -1px 0 0 rgba(175,231,228,.065),12px 0 35px rgba(1,12,24,.09);
   color:#f5f5f2
 }
 .sidebar::after{
@@ -2412,7 +2412,7 @@ body [data-reader-page="family"] .family-plan-swap:hover{background:#466f9d}
   opacity:.66;
   background:
     linear-gradient(164deg,transparent 55%,rgba(201,162,94,.52) 55.5%,transparent 56.6%),
-    radial-gradient(ellipse 90% 65% at 80% 110%,rgba(68,124,167,.29),transparent 80%);
+    radial-gradient(ellipse 90% 65% at 80% 110%,rgba(0,119,129,.25),transparent 80%);
   clip-path:polygon(0 42%,15% 36%,32% 31%,52% 37%,69% 44%,100% 22%,100% 100%,0 100%);
   z-index:-1
 }
@@ -2425,7 +2425,7 @@ body [data-reader-page="family"] .family-plan-swap:hover{background:#466f9d}
   margin:0 0 30px;
   padding:8px 4px 25px;
   border:0;
-  border-bottom:1px solid rgba(195,217,237,.25);
+  border-bottom:1px solid rgba(170,222,219,.25);
   border-radius:0;
   color:#fff
 }
@@ -2436,7 +2436,7 @@ body [data-reader-page="family"] .family-plan-swap:hover{background:#466f9d}
   right:47%;
   padding:0 12px;
   color:#e5c17d;
-  background:#122e46;
+  background:#003344;
   font:16px/20px Georgia,serif;
   text-shadow:0 0 14px rgba(236,191,109,.47)
 }
@@ -2449,9 +2449,9 @@ body [data-reader-page="family"] .family-plan-swap:hover{background:#466f9d}
   padding:0;
   border-radius:17px;
   border:1px solid rgba(230,190,114,.63);
-  background:linear-gradient(145deg,#244764,#112941);
+  background:linear-gradient(145deg,#205761,#10343d);
   overflow:hidden;
-  box-shadow:0 6px 21px rgba(0,0,0,.26),0 0 0 3px rgba(135,191,222,.065)
+  box-shadow:0 6px 21px rgba(0,0,0,.26),0 0 0 3px rgba(131,207,202,.065)
 }
 .sidebar .brand-mark img{
   width:100%;
@@ -2468,7 +2468,7 @@ body [data-reader-page="family"] .family-plan-swap:hover{background:#466f9d}
 }
 .sidebar .brand-name em{
   display:block;
-  color:#a9d5f4;
+  color:#a6dfde;
   font-style:normal;
   margin-top:2px
 }
@@ -2478,7 +2478,7 @@ body [data-reader-page="family"] .family-plan-swap:hover{background:#466f9d}
   gap:11px;
   margin:0 0 13px;
   padding:0 11px;
-  color:#a4c3dc;
+  color:#a9d2d3;
   font-size:.69rem;
   font-weight:850;
   letter-spacing:.19em
@@ -2511,22 +2511,22 @@ body [data-reader-page="family"] .family-plan-swap:hover{background:#466f9d}
 }
 .sidebar .nav a:hover{
   transform:translateX(2px);
-  background:linear-gradient(115deg,rgba(61,107,148,.24),rgba(56,102,141,.13));
-  border-color:rgba(121,177,213,.3);
+  background:linear-gradient(115deg,rgba(0,119,129,.28),rgba(34,108,114,.13));
+  border-color:rgba(121,205,204,.34);
   box-shadow:0 6px 22px rgba(0,0,0,.1)
 }
 .sidebar .nav a[aria-current="page"]{
   color:#fff;
   background:
-    radial-gradient(ellipse at 90% 42%,rgba(235,195,121,.25),transparent 36%),
-    radial-gradient(ellipse at 80% 5%,rgba(114,196,236,.19),transparent 68%),
-    linear-gradient(118deg,#1c3e5c 0%,#2b5a7e 100%);
-  border:1px solid #639ec3;
+    radial-gradient(ellipse at 92% 38%,rgba(211,104,6,.13),transparent 39%),
+    radial-gradient(ellipse at 82% 0%,rgba(127,226,218,.23),transparent 68%),
+    linear-gradient(118deg,#07505b 0%,#00616b 100%);
+  border:1px solid #57b5b8;
   box-shadow:
-    inset 0 1px 0 rgba(226,246,255,.18),
-    inset 0 0 19px rgba(65,153,202,.1),
+    inset 0 1px 0 rgba(224,255,250,.19),
+    inset 0 0 19px rgba(62,194,188,.13),
     0 8px 26px rgba(0,13,29,.24),
-    0 0 0 1px rgba(35,136,203,.15)
+    0 0 0 1px rgba(0,119,129,.2)
 }
 .sidebar .nav a[aria-current="page"]::before{
   left:-3px;
@@ -2541,13 +2541,13 @@ body [data-reader-page="family"] .family-plan-swap:hover{background:#466f9d}
   content:"";
   position:absolute;
   z-index:-1;
-  inset:20% 0 0 55%;
-  border-radius:0 0 15px 0;
-  opacity:.36;
+  inset:0;
+  border-radius:inherit;
+  opacity:.42;
   background:
-    radial-gradient(circle at 73% 20%,#e9c687 0%,rgba(233,198,135,0) 31%),
-    linear-gradient(155deg,transparent 38%,#355472 38.5% 55%,#142d46 55.5%);
-  clip-path:polygon(0 90%,28% 49%,47% 65%,75% 29%,100% 48%,100% 100%,0 100%);
+    radial-gradient(ellipse 78% 38% at 94% 8%,rgba(150,231,223,.3),transparent 73%),
+    radial-gradient(ellipse 72% 58% at 105% 110%,rgba(2,13,19,.75),transparent 76%),
+    radial-gradient(ellipse 65% 35% at 85% 88%,rgba(0,119,129,.6),transparent 74%);
   pointer-events:none
 }
 .sidebar .nav-symbol{
@@ -2555,22 +2555,22 @@ body [data-reader-page="family"] .family-plan-swap:hover{background:#466f9d}
   width:44px;
   height:44px;
   border-radius:13px;
-  border:1px solid rgba(159,201,230,.23);
+  border:1px solid rgba(159,221,218,.26);
   display:grid;
   place-items:center;
-  color:#afdaf7;
-  background:linear-gradient(152deg,rgba(118,167,203,.24),rgba(30,60,84,.48));
-  box-shadow:inset 0 1px 0 rgba(211,237,255,.14),0 4px 12px rgba(2,14,27,.16)
+  color:#b5e5e3;
+  background:linear-gradient(152deg,rgba(94,179,176,.23),rgba(9,58,68,.58));
+  box-shadow:inset 0 1px 0 rgba(211,250,245,.14),0 4px 12px rgba(2,14,27,.16)
 }
 .sidebar .nav a:hover .nav-symbol{
-  color:#f0f9ff;
-  border-color:rgba(171,210,236,.47);
-  background:linear-gradient(145deg,#315d7e,#213e57)
+  color:#effffc;
+  border-color:rgba(171,230,224,.47);
+  background:linear-gradient(145deg,#17636c,#103b47)
 }
 .sidebar .nav a[aria-current="page"] .nav-symbol{
   color:#ffe8ba;
-  background:linear-gradient(145deg,#356d95,#183955);
-  border-color:rgba(164,214,240,.59);
+  background:linear-gradient(145deg,#167b80,#064653);
+  border-color:rgba(164,234,226,.59);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.19),0 5px 15px rgba(1,17,31,.25)
 }
 .sidebar .nav-svg{width:23px;height:23px;stroke-width:1.75px}
@@ -2583,11 +2583,11 @@ body [data-reader-page="family"] .family-plan-swap:hover{background:#466f9d}
 }
 .sidebar .nav-description{
   font:.72rem/1.43 "Segoe UI",system-ui,sans-serif;
-  color:#aac9df;
+  color:#b2d6d7;
   font-weight:500
 }
 .sidebar .nav a[aria-current="page"] .nav-label{color:#fffdf4}
-.sidebar .nav a[aria-current="page"] .nav-description{color:#d2e9fb}
+.sidebar .nav a[aria-current="page"] .nav-description{color:#d5f3f0}
 .sidebar .nav a:focus-visible,
 .sidebar .brand:focus-visible{outline:3px solid #f2cf8d;outline-offset:3px}
 @media(max-width:1149px) and (min-width:881px){
