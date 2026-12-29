@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101f32">
+  <meta name="theme-color" content="#003344">
   <meta name="description" content="Leitura de textos diários, reuniões, adoração em família e orientações de preparação para emergências.">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Planejamento Espiritual">
@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/planejamento-espiritual-original.png" type="image/png">
   <link rel="apple-touch-icon" href="icons/planejamento-espiritual-original.png">
-  <link rel="stylesheet" href="reader.css?v=35">
+  <link rel="stylesheet" href="reader.css?v=36">
 </head>
 <body>
 <div class="app">
@@ -24,6 +24,7 @@
       <a href="#meetings" data-reader-link="meetings"><span class="nav-symbol" aria-hidden="true"><svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 4h3m3 0h3m-9 4h3"/></svg></span><span class="nav-copy"><span class="nav-label">Reuniões</span><small class="nav-description" aria-hidden="true">Meio de semana e A Sentinela</small></span></a>
       <a href="#daily" data-reader-link="daily"><span class="nav-symbol" aria-hidden="true"><svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Zm0 0v14"/></svg></span><span class="nav-copy"><span class="nav-label">Texto diário</span><small class="nav-description" aria-hidden="true">Leitura e reflexão</small></span></a>
       <a href="#family" data-reader-link="family"><span class="nav-symbol" aria-hidden="true"><svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10H3V10Z"/><path d="M8 20v-5h8v5m-6-11c1-2 4-2 5 0 1 2-2.5 4-2.5 4S9 11 10 9Z"/></svg></span><span class="nav-copy"><span class="nav-label">Adoração em família</span><small class="nav-description" aria-hidden="true">Estudos e calendário</small></span></a>
+      <a href="#events" data-reader-link="events"><span class="nav-symbol" aria-hidden="true"><svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-9 3v5m-2.5-2.5h5"/></svg></span><span class="nav-copy"><span class="nav-label">Eventos</span><small class="nav-description" aria-hidden="true">Agenda e programação</small></span></a>
       <a href="#emergencies" data-reader-link="emergencies"><span class="nav-symbol" aria-hidden="true"><svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="M12 7v6m0 4h.01"/></svg></span><span class="nav-copy"><span class="nav-label">Emergências</span><small class="nav-description" aria-hidden="true">Preparação e referências</small></span></a>
     </nav>
     
@@ -79,6 +80,24 @@
           </div>
         </a>
       </div>
+      <section class="today-event-card" aria-labelledby="today-event-heading">
+        <div class="today-event-heading"><div><span class="today-feature-eyebrow">AGENDA</span><h2 id="today-event-heading">Próximo evento</h2></div><a id="event-dashboard-open" class="event-dashboard-open" href="#events">Ver agenda completa <span aria-hidden="true">→</span></a></div>
+    <div id="event-preview" class="event-preview" aria-live="polite">
+      <p id="event-empty" class="event-empty">Nenhum evento cadastrado.</p>
+      <div id="event-next" class="event-next-feature" role="button" tabindex="0" aria-label="Abrir detalhes do próximo evento" hidden>
+        <img id="event-next-image" class="event-next-image" alt="" hidden>
+        <time id="event-next-date-chip" class="event-next-date-chip" hidden></time>
+        <div class="event-next-count"><strong id="event-days">0</strong><span id="event-days-label">dias restantes</span></div>
+        <div class="event-next-detail">
+          <p id="event-next-type" class="event-kind"></p>
+          <strong id="event-next-title"></strong>
+          <p id="event-next-date"></p>
+          <p id="event-next-location" hidden></p>
+        </div>
+      </div>
+    </div>
+
+      </section>
     </section>
 
     <section class="page" data-reader-page="meetings" aria-label="Informações das reuniões" hidden>
@@ -248,48 +267,7 @@
       <p class="small">Conteúdo informativo independente, não oficial. Em emergências reais, siga os alertas e instruções das autoridades responsáveis.</p>
     </section>
 
-    <p class="status" id="content-updated" aria-live="polite"></p>
-    <footer class="footer">Planejamento Espiritual · Leitura de publicações e referências. As fontes originais estão disponíveis no <a href="https://www.jw.org/pt/" target="_blank" rel="noopener noreferrer">JW.org</a>.</footer>
-  </main>
-  <aside class="event-widget" data-mobile-collapsed="true" aria-label="Agenda de eventos especiais">
-    <div class="event-widget-header">
-      <div>
-        <span class="event-widget-eyebrow">Agenda compartilhada</span>
-        <h2>Próximos eventos</h2>
-        <p id="event-mini" class="event-mini" aria-live="polite">Carregando agenda…</p>
-      </div>
-      <div class="event-widget-controls">
-        <button type="button" id="event-open" class="event-add" aria-label="Adicionar congresso, assembleia ou visita" disabled>+ Evento</button>
-        <button type="button" id="event-toggle" class="event-toggle" aria-expanded="false" aria-controls="event-preview" aria-label="Expandir agenda" title="Expandir agenda">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>
-        </button>
-      </div>
-    </div>
-    <div id="event-preview" class="event-preview" aria-live="polite">
-      <p id="event-empty" class="event-empty">Nenhum evento cadastrado.</p>
-      <div id="event-next" class="event-next-feature" role="button" tabindex="0" aria-label="Abrir detalhes do próximo evento" hidden>
-        <img id="event-next-image" class="event-next-image" alt="" hidden>
-        <time id="event-next-date-chip" class="event-next-date-chip" hidden></time>
-        <div class="event-next-count"><strong id="event-days">0</strong><span id="event-days-label">dias restantes</span></div>
-        <div class="event-next-detail">
-          <p id="event-next-type" class="event-kind"></p>
-          <strong id="event-next-title"></strong>
-          <p id="event-next-date"></p>
-          <p id="event-next-location" hidden></p>
-        </div>
-      </div>
-    </div>
-    <details id="event-all" class="event-all" hidden>
-      <summary>Ver eventos cadastrados</summary>
-      <ul id="event-list" class="event-list"></ul>
-    </details>
-    <button id="event-dashboard-open" class="event-dashboard-open" type="button" aria-haspopup="dialog" aria-controls="event-dashboard">Abrir agenda completa <span aria-hidden="true">↗</span></button>
-    <button id="event-import" class="event-import" type="button" hidden disabled>Publicar eventos antigos</button>
-    <p id="event-sync-status" class="event-sync-status" role="status">Conectando agenda compartilhada…</p>
-  </aside>
-</div>
-
-<dialog id="event-dashboard" class="event-dashboard" aria-labelledby="event-dashboard-title">
+<section class="page events-page" data-reader-page="events" aria-label="Agenda de eventos" hidden>
   <div class="agenda-shell">
     <header class="agenda-header">
       <div>
@@ -297,7 +275,6 @@
         <h2 id="event-dashboard-title">Agenda de eventos</h2>
         <p>Eventos ilustrados, em ordem de data. Toque em um card para abrir os detalhes.</p>
       </div>
-      <button type="button" id="event-dashboard-close" class="agenda-close" aria-label="Fechar agenda">✕</button>
     </header>
     <div class="agenda-main">
       <section class="agenda-events-panel" aria-labelledby="agenda-events-title">
@@ -320,10 +297,23 @@
           <button id="agenda-reference-view" type="button" class="agenda-reference-view">Consultar programação completa</button>
         </div>
       </section>
+    <details id="event-all" class="event-all" hidden>
+      <summary>Histórico e todos os eventos</summary>
+      <ul id="event-list" class="event-list"></ul>
+    </details>
+    <button id="event-import" class="event-import" type="button" hidden disabled>Publicar eventos antigos</button>
+    <p id="event-sync-status" class="event-sync-status" role="status">Conectando agenda compartilhada…</p>
       <p class="agenda-shared-note">Agenda pública compartilhada em tempo real. Os eventos cadastrados podem ser editados ou excluídos por qualquer visitante.</p>
     </div>
   </div>
-</dialog>
+</section>
+    <p class="status" id="content-updated" aria-live="polite"></p>
+    <footer class="footer">Planejamento Espiritual · Leitura de publicações e referências. As fontes originais estão disponíveis no <a href="https://www.jw.org/pt/" target="_blank" rel="noopener noreferrer">JW.org</a>.</footer>
+  </main>
+
+</div>
+
+
 <dialog id="event-details-dialog" class="event-details-dialog" aria-labelledby="event-details-title">
   <div class="event-details-shell">
     <button id="event-details-close" class="event-details-close" type="button" aria-label="Fechar detalhes">✕</button>
@@ -440,9 +430,9 @@
 <script src="/__/firebase/8.10.1/firebase-app.js" defer></script>
 <script src="/__/firebase/8.10.1/firebase-firestore.js" defer></script>
 <script src="/__/firebase/init.js" defer></script>
-<script src="reader.js?v=28" defer></script>
+<script src="reader.js?v=29" defer></script>
 <script src="event-programs.js?v=2" defer></script>
-<script src="public-events.js?v=11" defer></script>
+<script src="public-events.js?v=12" defer></script>
 <script>
  if ('serviceWorker' in navigator) {
    addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });

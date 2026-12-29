@@ -8,7 +8,6 @@
   const dialog = document.getElementById('event-dialog');
   const form = document.getElementById('event-form');
   const submit = form.querySelector('button[type="submit"]');
-  const add = document.getElementById('event-open');
   const importButton = document.getElementById('event-import');
   const status = document.getElementById('event-sync-status');
   const currentDate = () => {
@@ -22,11 +21,6 @@
   let sharedEvents = [];
   let editingId = null;
   let saving = false;
-  const widget = document.querySelector('.event-widget');
-  const toggle = document.getElementById('event-toggle');
-  const dashboard = document.getElementById('event-dashboard');
-  const openDashboard = document.getElementById('event-dashboard-open');
-  const closeDashboard = document.getElementById('event-dashboard-close');
   const dashboardAdd = document.getElementById('agenda-add');
   const nextCard = document.getElementById('event-next');
   let nextCardItem = null;
@@ -36,17 +30,6 @@
       event.preventDefault();
       showEventDetails(nextCardItem);
     }
-  });
-
-  function setMobileCollapsed(collapsed) {
-    widget.dataset.mobileCollapsed = String(collapsed);
-    toggle.setAttribute('aria-expanded', String(!collapsed));
-    toggle.setAttribute('aria-label', collapsed ? 'Expandir agenda' : 'Recolher agenda');
-    toggle.title = collapsed ? 'Expandir agenda' : 'Recolher agenda';
-  }
-
-  toggle.addEventListener('click', () => {
-    setMobileCollapsed(widget.dataset.mobileCollapsed !== 'true');
   });
 
   function validDate(value) {
@@ -366,7 +349,6 @@
 
   function setConnected(value) {
     connected = value;
-    add.disabled = !value;
     importButton.disabled = !value;
     dashboardAdd.disabled = !value;
   }
@@ -413,13 +395,6 @@
       .sort((a, b) => a.date.localeCompare(b.date) || titleOf(a).localeCompare(titleOf(b)));
     const next = ordered.find(item => until(item.dateEnd || item.date) >= 0);
     nextCardItem = next || null;
-    const mini = document.getElementById('event-mini');
-    if (next) {
-      const [year, month, day] = next.date.split('-');
-      mini.textContent = titleOf(next) + ' · ' + day + '/' + month;
-    } else {
-      mini.textContent = 'Nenhum evento cadastrado';
-    }
     document.getElementById('event-empty').hidden = Boolean(next);
     document.getElementById('event-next').hidden = !next;
     const days=next?until(next.date):null;
@@ -616,14 +591,6 @@
     });
   });
 
-  openDashboard.addEventListener('click', () => {
-    render();
-    if (!dashboard.open) dashboard.showModal();
-  });
-  closeDashboard.addEventListener('click', () => dashboard.close());
-  dashboard.addEventListener('click', event => {
-    if (event.target === dashboard) dashboard.close();
-  });
   dashboardAdd.addEventListener('click', () => openDialog());
   let lastDay = currentDate();
   function refreshWhenDateChanges() {
@@ -637,7 +604,6 @@
     if (!document.hidden) refreshWhenDateChanges();
   });
   setInterval(refreshWhenDateChanges, 60000);
-  add.addEventListener('click', () => openDialog());
   document.getElementById('event-cancel').addEventListener('click', () => dialog.close());
   form.addEventListener('submit', async event => {
     event.preventDefault();

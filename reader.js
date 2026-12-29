@@ -5,6 +5,7 @@
     meetings: 'Reuniões',
     daily: 'Texto diário',
     family: 'Adoração em família',
+    events: 'Eventos',
     emergencies: 'Emergências'
   };
 

@@ -8,11 +8,11 @@ const [html, reader, updater, worker, events, rules, firebaseConfig, css] = awai
   read('public-events.js'), read('firestore.rules'), read('firebase.json'), read('reader.css')
 ]);
 
-test('navegação contém cinco ícones SVG e páginas com IDs únicos', () => {
-  assert.equal((html.match(/class="nav-svg"/g) || []).length, 5);
+test('navegação contém seis ícones SVG e páginas com IDs únicos', () => {
+  assert.equal((html.match(/class="nav-svg"/g) || []).length, 6);
   const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
   assert.equal(new Set(ids).size, ids.length);
-  for (const page of ['today', 'meetings', 'daily', 'family', 'emergencies']) {
+  for (const page of ['today', 'meetings', 'daily', 'family', 'events', 'emergencies']) {
     assert.match(html, new RegExp('data-reader-page="' + page + '"'));
     assert.match(html, new RegExp('data-reader-link="' + page + '"'));
   }
@@ -35,7 +35,7 @@ test('card Hoje prioriza imagem de A Sentinela em alta resolução, mantendo ilu
 });
 
 test('agenda no canto permite eventos e mantém dados do formato anterior', () => {
-  for (const id of ['event-widget', 'event-dialog', 'event-open', 'event-form', 'event-form-date', 'event-list']) {
+  for (const id of ['today-event-card', 'event-dialog', 'agenda-add', 'event-form', 'event-form-date', 'event-list']) {
     assert.match(html, new RegExp('(?:id|class)="' + id + '(?:[" ])'));
   }
   for (const type of ['Congresso', 'Assembleia', 'Visita', 'Outro']) {
@@ -51,7 +51,7 @@ test('agenda no canto permite eventos e mantém dados do formato anterior', () =
 });
 
 test('versões do cache acompanham CSS e JS da página', () => {
-  for (const file of ['reader.js?v=28', 'reader.css?v=35', 'public-events.js?v=11', 'event-programs.js?v=2']) {
+  for (const file of ['reader.js?v=29', 'reader.css?v=36', 'public-events.js?v=12', 'event-programs.js?v=2']) {
     assert.ok(html.includes(file));
     assert.ok(worker.includes(file));
   }
@@ -69,14 +69,7 @@ test('Firestore expõe somente eventos públicos sem necessidade de login', () =
   assert.equal(JSON.parse(firebaseConfig).firestore.rules, 'firestore.rules');
 });
 
-test('agenda móvel inicia recolhida e permite expansão manual', () => {
-  assert.match(html, /class="event-widget" data-mobile-collapsed="true"/);
-  assert.match(html, /id="event-mini"/);
-  assert.match(html, /id="event-toggle"/);
-  assert.match(html, /aria-expanded="false"/);
-  assert.match(events, /setMobileCollapsed/);
-  assert.match(events, /mini.textContent/);
-});
+test('agenda integrada não usa widget flutuante',()=>{assert.doesNotMatch(html,/class="event-widget"|id="event-toggle"/);assert.match(html,/class="today-event-card"/);assert.match(html,/data-reader-page="events"/);assert.match(html,/id="event-dashboard-open"[^>]*href="#events"/);assert.doesNotMatch(events,/setMobileCollapsed|dashboard\.showModal/);});
 
 test('galerias oferecem todas as ilustrações válidas e navegação ampliada', () => {
   assert.match(reader, /function renderStudyGallery/);
@@ -134,7 +127,7 @@ test('formatação não modifica os dados das leituras nem a agenda de eventos',
   assert.match(meetings, /midweek-original/);
   assert.match(meetings, /watchtower-original/);
   assert.match(css, /\.study-image-viewer/);
-  assert.match(html, /event-widget/);
+  assert.match(html, /today-event-card/);
   assert.match(reader, /textContent = text/);
 });
 
@@ -336,15 +329,15 @@ test('videos de Nossa Vida Cristã exibem fonte oficial e comentários por pergu
   assert.doesNotMatch(events, /vida-crista-video-v1/);
 });
 
-test('tema grafite é aplicado apenas nas rotas de reuniões e não altera outros conteúdos', () => {
+test('tema petróleo preserva o modo de leitura nas rotas de reuniões e não altera outros conteúdos', () => {
   assert.match(reader, /document\.body\.classList\.toggle\('meetings-reading-theme', page === 'meetings'\)/);
   assert.match(reader, /const meetingsRoute = \['meetings', 'meetings-midweek', 'meetings-weekend'\]/);
-  assert.match(css, /body\.meetings-reading-theme\{background:#111317\}/);
+  assert.match(css, /body\.meetings-reading-theme\{background:#003344\}/);
   assert.match(css, /\.meetings-reading-theme \.main\{/);
   assert.match(css, /\.meetings-reading-theme \.study-reading\{/);
   assert.match(css, /\.meetings-reading-theme \.meeting-tabs \[role="tab"\]\[aria-selected="true"\]/);
-  assert.match(css, /--surface:#1b1e23/);
-  assert.match(css, /--soft:#262a31/);
+  assert.match(css, /--surface:#06404b/);
+  assert.match(css, /--soft:#0b4b55/);
   assert.match(css, /--ink:#f2f3f5/);
   assert.match(css, /color-scheme:dark/);
   assert.match(css, /\.meetings-reading-theme \.study-reading \.study-comment-input\{/);
@@ -377,7 +370,7 @@ test('imagens da aba Hoje preenchem a largura inteira e o texto diário fica ref
   assert.match(css, /object-fit:cover/);
   assert.match(css, /border-radius:0/);
   assert.match(css, /\[data-reader-page="today"\] \.today-feature-card--daily\{/);
-  assert.match(css, /linear-gradient\(125deg,#182c34 0%,#142e30 53%,#1b3842 100%\)/);
+  assert.match(css, /linear-gradient\(125deg,#063b47 0%,#064650 53%,#0a505b 100%\)/);
   assert.match(css, /\[data-reader-page="today"\] \.today-feature-card--daily h3\{/);
   assert.match(css, /@media\(max-width:600px\)/);
   assert.match(css, /@media\(prefers-color-scheme:dark\)/);
@@ -460,7 +453,7 @@ test('refinamento destas três abas não modifica a barra lateral nem a aba Hoje
   assert.match(nav, /data-reader-link="emergencies"/);
   assert.match(css, /Leitura editorial refinada: Texto diário, Adoração em família e Emergências/);
   assert.match(css, /Aba Hoje — refinamento editorial dos quatro cards originais/);
-  assert.match(css, /body\.meetings-reading-theme\{background:#111317\}/);
+  assert.match(css, /body\.meetings-reading-theme\{background:#003344\}/);
 });
 
 
@@ -472,7 +465,7 @@ test('cards refinados têm paleta própria sem os fundos verdes globais', () => 
     assert.ok(scoped.includes('[data-reader-page="' + page + '"]'), page);
   }
   for (const color of ['--soft:#eef3f8', '--surface:#fcfdff',
-    '--soft:#273745', '--surface:#1d2934', '--green:#325f81', '--green:#b4d3f5']) {
+    '--soft:#104a55', '--surface:#083e49', '--green:#325f81', '--green:#b4d3f5']) {
     assert.ok(scoped.includes(color), color);
   }
   for (const card of ['.family-insight', '.family-plan-item.is-current',
@@ -495,17 +488,17 @@ test('ajuste residual mantém estudos e controles de Emergências', () => {
 });
 
 
-test('barra lateral tem cinco destinos originais e identidades visuais refinadas', () => {
+test('barra lateral tem seis destinos e identidades visuais refinadas', () => {
   const sidebar = html.slice(html.indexOf('<aside class="sidebar"'), html.indexOf('</aside>') + 8);
   const found = [...sidebar.matchAll(/data-reader-link="([^"]+)"/g)].map(match => match[1]);
-  assert.deepEqual(found, ['today', 'meetings', 'daily', 'family', 'emergencies']);
+  assert.deepEqual(found, ['today', 'meetings', 'daily', 'family', 'events', 'emergencies']);
   assert.match(sidebar, /class="sidebar-section-label">Navegação/);
   assert.match(sidebar, /class="brand-mark" aria-hidden="true"><img src="icons\/planejamento-espiritual-original\.png"/);
   assert.doesNotMatch(sidebar, /<span class="brand-mark" aria-hidden="true">✧/);
-  assert.equal((sidebar.match(/class="nav-svg"/g) || []).length, 5);
-  assert.equal((sidebar.match(/class="nav-label"/g) || []).length, 5);
-  assert.equal((sidebar.match(/class="nav-description"/g) || []).length, 5);
-  for (const name of ['Hoje', 'Reuniões', 'Texto diário', 'Adoração em família', 'Emergências']) {
+  assert.equal((sidebar.match(/class="nav-svg"/g) || []).length, 6);
+  assert.equal((sidebar.match(/class="nav-label"/g) || []).length, 6);
+  assert.equal((sidebar.match(/class="nav-description"/g) || []).length, 6);
+  for (const name of ['Hoje', 'Reuniões', 'Texto diário', 'Adoração em família', 'Eventos', 'Emergências']) {
     assert.ok(sidebar.includes('class="nav-label">' + name + '</span>'), name);
   }
   assert.match(reader, /link\.dataset\.readerLink === page/);
@@ -521,7 +514,7 @@ test('barra lateral mantém opções acessíveis no celular sem mudar as página
   assert.match(css, /\.sidebar \.nav-description\{display:none\}/);
   assert.match(css, /\.sidebar \.nav a:last-child\{grid-column:1\/-1\}/);
   assert.match(css, /@media\(prefers-reduced-motion:reduce\)\{/);
-  assert.match(css, /linear-gradient\(160deg,#1b2d3e/);
+  assert.match(css, /linear-gradient\(160deg,#0d3d43/);
   assert.match(html, /data-reader-page="today"/);
   assert.match(html, /data-reader-page="meetings"/);
   assert.match(html, /data-reader-page="daily"/);
@@ -530,26 +523,26 @@ test('barra lateral mantém opções acessíveis no celular sem mudar as página
 });
 
 
-test('botão JW.org é padronizado e fundo azul-grafite em todas as abas', () => {
+test('botão JW.org é padronizado e fundo petróleo em todas as abas', () => {
   assert.match(html, /class="source-pill" href="https:\/\/www\.jw\.org\/pt\/"/);
   assert.match(css, /UNIFICAÇÃO: base azul-grafite das reuniões em todas as cinco páginas/);
   const unified = css.slice(css.indexOf('UNIFICAÇÃO: base azul-grafite'));
-  assert.match(unified, /body\{\s*--bg:#111317/);
-  assert.match(unified, /background:#111317/);
+  assert.match(unified, /body\{\s*--bg:#003344/);
+  assert.match(unified, /background:#003344/);
   assert.match(unified, /body \.source-pill,\s*body\.meetings-reading-theme \.source-pill/);
-  assert.match(unified, /background:#242e3a/);
+  assert.match(unified, /background:#0b4955/);
   for (const name of ['daily','family','emergencies','today']) {
     assert.ok(unified.includes('[data-reader-page="' + name + '"]'), name);
   }
-  assert.match(unified, /--surface:#1b1e23/);
-  assert.match(unified, /--soft:#262a31/);
+  assert.match(unified, /--surface:#06404b/);
+  assert.match(unified, /--soft:#0b4b55/);
 });
 
 test('Agenda completa mostra somente cards com fotos e preserva os controles', () => {
-  assert.match(html, /class="event-widget"/);
-  for (const id of ['event-open','event-toggle','event-preview','event-all',
+  assert.match(html, /class="today-event-card"/);
+  for (const id of ['event-preview','event-all',
     'event-list','event-import','event-sync-status','event-dialog','event-form',
-    'event-form-date','event-dashboard-open','event-dashboard','event-dashboard-close',
+    'event-form-date','event-dashboard-open',
     'agenda-events-list','agenda-events-empty','agenda-add','event-days']) {
     assert.match(html, new RegExp('id="' + id + '"'), id);
   }
@@ -563,8 +556,7 @@ test('Agenda completa mostra somente cards com fotos e preserva os controles', (
   assert.doesNotMatch(events, /function renderTypeChart\(/);
   assert.doesNotMatch(events, /function renderMonthChart\(/);
   assert.match(events, /agenda-event-image/);
-  assert.match(events, /dashboard\.showModal\(\)/);
-  assert.match(events, /dashboard\.close\(\)/);
+  assert.match(events, /details\.showModal\(\)/);
   assert.match(events, /new Intl\.DateTimeFormat\('en-CA'/);
   assert.match(events, /timeZone: 'America\/Sao_Paulo'/);
   assert.match(events, /setInterval\(refreshWhenDateChanges, 60000\)/);
@@ -573,27 +565,18 @@ test('Agenda completa mostra somente cards com fotos e preserva os controles', (
   assert.match(events, /collection\.add\(payload\)/);
   assert.match(events, /collection\.doc\(item\.id\)\.delete\(\)/);
   assert.doesNotMatch(events, /localStorage\.setItem/);
-  assert.match(css, /\.event-dashboard\{/);
+  assert.match(css, /\.events-page \.agenda-shell\{/);
   assert.match(css, /\.agenda-events-list\{/);
   assert.match(css, /\.agenda-event-cover\{/);
 });
 
-test('Agenda mantém quadro compacto no celular e painel grande responsivo', () => {
-  assert.match(html, /data-mobile-collapsed="true"/);
-  assert.match(html, /id="event-toggle"/);
-  assert.match(html, /id="event-dashboard-open"/);
-  assert.match(css, /@media\(max-width:650px\)/);
-  assert.match(css, /\.event-dashboard\{width:calc\(100vw - 12px\)/);
-  assert.match(css, /\.agenda-events-list\{grid-template-columns:1fr/);
-  assert.match(events, /setMobileCollapsed/);
-  assert.match(events, /mini\.textContent/);
-});
+test('agenda responsiva é uma página normal',()=>{assert.match(html,/class="page events-page" data-reader-page="events"/);assert.match(css,/\.today-event-card\{\s*position:static/);assert.match(css,/\.agenda-events-list\{grid-template-columns:1fr/);assert.match(css,/\.sidebar \.nav a:last-child\{grid-column:auto\}/);});
 
 
 test('nova lateral premium preserva rotas e exibe o ícone aprovado', async () => {
   const sidebar = html.slice(html.indexOf('<aside class="sidebar"'), html.indexOf('</aside>') + 8);
   const choices = [...sidebar.matchAll(/data-reader-link="([^"]+)"/g)].map(item => item[1]);
-  assert.deepEqual(choices, ['today', 'meetings', 'daily', 'family', 'emergencies']);
+  assert.deepEqual(choices, ['today', 'meetings', 'daily', 'family', 'events', 'emergencies']);
   assert.match(sidebar, /icons\/planejamento-espiritual-original\.png/);
   assert.match(css, /Sidebar premium — água e azul-petróleo/);
   assert.match(css, /\.sidebar \.brand-mark img\{/);
@@ -605,7 +588,7 @@ test('nova lateral premium preserva rotas e exibe o ícone aprovado', async () =
   assert.match(html, /rel="icon" href="icons\/planejamento-espiritual-original\.png" type="image\/png"/);
   assert.match(html, /rel="apple-touch-icon" href="icons\/planejamento-espiritual-original\.png"/);
   const manifest = JSON.parse(await read('manifest.webmanifest'));
-  assert.equal(manifest.theme_color, '#101f32');
+  assert.equal(manifest.theme_color, '#003344');
   assert.equal(manifest.start_url, '/#today');
   assert.ok(manifest.icons.some(item => item.src === 'icons/planejamento-espiritual-original.png'));
   assert.ok(manifest.icons.some(item => item.src === 'icons/planejamento-espiritual.svg'));
@@ -616,7 +599,7 @@ test('nova lateral premium preserva rotas e exibe o ícone aprovado', async () =
   const svg = await read('icons/planejamento-espiritual.svg');
   assert.match(svg, /<svg/);
   assert.match(svg, /Planejamento Espiritual/);
-  assert.match(worker, /v54-menu-petroleo/);
+  assert.match(worker, /v55-petroleo-eventos/);
   assert.match(worker, /\/icons\/planejamento-espiritual-original\.png/);
 });
 
@@ -678,15 +661,10 @@ test('A Sentinela tem pré-carregamento semanal e vira na segunda sem depender d
   assert.match(reader,/renderWatchtowerOnly\(incoming\)/);
   assert.match(updater,/watchtowerNext = await getWatchtowerStudy\(followingMonday\)/);
   assert.match(updater,/watchtower, watchtowerNext, covers/);
-  assert.match(html,/reader\.js\?v=28/);
+  assert.match(html,/reader\.js\?v=29/);
 });
 
-test('Agenda compacta preserva acesso à agenda completa e aos eventos',()=>{
-  assert.match(css,/\.event-widget\[data-mobile-collapsed="true"\]\{\s*width:min\(250px/);
-  assert.match(css,/\.agenda-event-cover\{height:120px\}/);
-  assert.match(html,/id="event-dashboard-open"/);
-  assert.match(html,/id="agenda-events-list"/);
-});
+test('próximo evento permanece em Hoje e agenda completa na nova aba',()=>{const today=html.slice(html.indexOf('data-reader-page="today"'),html.indexOf('data-reader-page="meetings"'));assert.match(today,/id="event-next"/);assert.match(today,/href="#events"/);assert.match(html,/id="agenda-events-list"/);assert.match(html,/id="event-list"/);assert.match(events,/renderDashboard\(upcomingEvents\(ordered\)\)/);});
 
 test('Texto Diário tem player Kokoro vinculado à data, sem credenciais no navegador', async()=>{
   assert.match(html, /<audio id="daily-audio-player" controls preload="none"/);
@@ -719,7 +697,7 @@ test('semana da Celebração mostra evento especial sem confundir com falha de c
   assert.match(updater,/meetingExceptions: meetingExceptions\(\)/);
 });
 
-test('paleta petróleo limitada ao menu lateral',()=>{
+test('paleta petróleo preservada no menu lateral',()=>{
   const section=css.slice(css.indexOf('/* Sidebar premium — água e azul-petróleo.'),css.indexOf('/* Agenda: programas completos'));
   assert.match(section,/linear-gradient\(161deg,#064654 0%,#003344/);
   assert.match(section,/linear-gradient\(118deg,#07505b 0%,#00616b 100%\)/);
