@@ -51,7 +51,7 @@ test('agenda no canto permite eventos e mantém dados do formato anterior', () =
 });
 
 test('versões do cache acompanham CSS e JS da página', () => {
-  for (const file of ['reader.js?v=29', 'reader.css?v=37', 'public-events.js?v=12', 'event-programs.js?v=2']) {
+  for (const file of ['reader.js?v=29', 'reader.css?v=38', 'public-events.js?v=12', 'event-programs.js?v=2']) {
     assert.ok(html.includes(file));
     assert.ok(worker.includes(file));
   }
@@ -332,12 +332,12 @@ test('videos de Nossa Vida Cristã exibem fonte oficial e comentários por pergu
 test('tema petróleo preserva o modo de leitura nas rotas de reuniões e não altera outros conteúdos', () => {
   assert.match(reader, /document\.body\.classList\.toggle\('meetings-reading-theme', page === 'meetings'\)/);
   assert.match(reader, /const meetingsRoute = \['meetings', 'meetings-midweek', 'meetings-weekend'\]/);
-  assert.match(css, /body\.meetings-reading-theme\{background:#0b1014\}/);
+  assert.match(css, /body\.meetings-reading-theme\{background:#203642\}/);
   assert.match(css, /\.meetings-reading-theme \.main\{/);
   assert.match(css, /\.meetings-reading-theme \.study-reading\{/);
   assert.match(css, /\.meetings-reading-theme \.meeting-tabs \[role="tab"\]\[aria-selected="true"\]/);
-  assert.match(css, /--surface:#121a20/);
-  assert.match(css, /--soft:#19252c/);
+  assert.match(css, /--surface:#29434f/);
+  assert.match(css, /--soft:#334f5c/);
   assert.match(css, /--ink:#f2f3f5/);
   assert.match(css, /color-scheme:dark/);
   assert.match(css, /\.meetings-reading-theme \.study-reading \.study-comment-input\{/);
@@ -370,7 +370,7 @@ test('imagens da aba Hoje preenchem a largura inteira e o texto diário fica ref
   assert.match(css, /object-fit:cover/);
   assert.match(css, /border-radius:0/);
   assert.match(css, /\[data-reader-page="today"\] \.today-feature-card--daily\{/);
-  assert.match(css, /linear-gradient\(125deg,#121a20 0%,#19252c 53%,#19252c 100%\)/);
+  assert.match(css, /linear-gradient\(125deg,#29434f 0%,#334f5c 53%,#334f5c 100%\)/);
   assert.match(css, /\[data-reader-page="today"\] \.today-feature-card--daily h3\{/);
   assert.match(css, /@media\(max-width:600px\)/);
   assert.match(css, /@media\(prefers-color-scheme:dark\)/);
@@ -453,7 +453,7 @@ test('refinamento destas três abas não modifica a barra lateral nem a aba Hoje
   assert.match(nav, /data-reader-link="emergencies"/);
   assert.match(css, /Leitura editorial refinada: Texto diário, Adoração em família e Emergências/);
   assert.match(css, /Aba Hoje — refinamento editorial dos quatro cards originais/);
-  assert.match(css, /body\.meetings-reading-theme\{background:#0b1014\}/);
+  assert.match(css, /body\.meetings-reading-theme\{background:#203642\}/);
 });
 
 
@@ -465,7 +465,7 @@ test('cards refinados têm paleta própria sem os fundos verdes globais', () => 
     assert.ok(scoped.includes('[data-reader-page="' + page + '"]'), page);
   }
   for (const color of ['--soft:#eef3f8', '--surface:#fcfdff',
-    '--soft:#19252c', '--surface:#121a20', '--green:#325f81', '--green:#b4d3f5']) {
+    '--soft:#334f5c', '--surface:#29434f', '--green:#325f81', '--green:#b4d3f5']) {
     assert.ok(scoped.includes(color), color);
   }
   for (const card of ['.family-insight', '.family-plan-item.is-current',
@@ -514,7 +514,7 @@ test('barra lateral mantém opções acessíveis no celular sem mudar as página
   assert.match(css, /\.sidebar \.nav-description\{display:none\}/);
   assert.match(css, /\.sidebar \.nav a:last-child\{grid-column:1\/-1\}/);
   assert.match(css, /@media\(prefers-reduced-motion:reduce\)\{/);
-  assert.match(css, /linear-gradient\(160deg,#121a20/);
+  assert.match(css, /linear-gradient\(160deg,#29434f/);
   assert.match(html, /data-reader-page="today"/);
   assert.match(html, /data-reader-page="meetings"/);
   assert.match(html, /data-reader-page="daily"/);
@@ -527,15 +527,15 @@ test('botão JW.org é padronizado e fundo petróleo em todas as abas', () => {
   assert.match(html, /class="source-pill" href="https:\/\/www\.jw\.org\/pt\/"/);
   assert.match(css, /UNIFICAÇÃO: base azul-grafite das reuniões em todas as cinco páginas/);
   const unified = css.slice(css.indexOf('UNIFICAÇÃO: base azul-grafite'));
-  assert.match(unified, /body\{\s*--bg:#0b1014/);
-  assert.match(unified, /background:#0b1014/);
+  assert.match(unified, /body\{\s*--bg:#203642/);
+  assert.match(unified, /background:#203642/);
   assert.match(unified, /body \.source-pill,\s*body\.meetings-reading-theme \.source-pill/);
-  assert.match(unified, /background:#19252c/);
+  assert.match(unified, /background:#334f5c/);
   for (const name of ['daily','family','emergencies','today']) {
     assert.ok(unified.includes('[data-reader-page="' + name + '"]'), name);
   }
-  assert.match(unified, /--surface:#121a20/);
-  assert.match(unified, /--soft:#19252c/);
+  assert.match(unified, /--surface:#29434f/);
+  assert.match(unified, /--soft:#334f5c/);
 });
 
 test('Agenda completa mostra somente cards com fotos e preserva os controles', () => {
@@ -588,7 +588,7 @@ test('nova lateral premium preserva rotas e exibe o ícone aprovado', async () =
   assert.match(html, /rel="icon" href="icons\/pe-cobre\.png" type="image\/png"/);
   assert.match(html, /rel="apple-touch-icon" href="icons\/pe-cobre\.png"/);
   const manifest = JSON.parse(await read('manifest.webmanifest'));
-  assert.equal(manifest.theme_color, '#0b1014');
+  assert.equal(manifest.theme_color, '#203642');
   assert.equal(manifest.start_url, '/#today');
   assert.ok(manifest.icons.some(item => item.src === 'icons/pe-cobre.png'));
   assert.ok(manifest.icons.some(item => item.sizes === '1254x1254' && item.type === 'image/png'));
@@ -599,7 +599,7 @@ test('nova lateral premium preserva rotas e exibe o ícone aprovado', async () =
   const svg = await read('icons/planejamento-espiritual.svg');
   assert.match(svg, /<svg/);
   assert.match(svg, /Planejamento Espiritual/);
-  assert.match(worker, /v56-pe-cobre/);
+  assert.match(worker, /v57-leitura-petroleo/);
   assert.match(worker, /\/icons\/pe-cobre\.png/);
 });
 
@@ -699,8 +699,8 @@ test('semana da Celebração mostra evento especial sem confundir com falha de c
 
 test('paleta petróleo preservada no menu lateral',()=>{
   const section=css.slice(css.indexOf('/* Sidebar premium — água e azul-petróleo.'),css.indexOf('/* Agenda: programas completos'));
-  assert.match(section,/linear-gradient\(161deg,#19252c 0%,#0b1014/);
-  assert.match(section,/linear-gradient\(118deg,#19252c 0%,#00616b 100%\)/);
+  assert.match(section,/linear-gradient\(161deg,#334f5c 0%,#203642/);
+  assert.match(section,/linear-gradient\(118deg,#334f5c 0%,#00616b 100%\)/);
   assert.match(section,/\.sidebar \.nav a\[aria-current="page"\]::after/);
   assert.match(section,/color:#d5f3f0/);
   assert.doesNotMatch(section,/body\s*\{|today-feature-card/);
