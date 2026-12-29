@@ -3386,8 +3386,7 @@ body .app .main .page[data-reader-page] :is(
   .study-heading-inner,.study-document,.study-goal,.study-comment-box,
   .study-gallery,.daily-audio,.family-source-only,.family-library,
   .emergency-intro,.topic-grid section,.note,.agenda-shell,.agenda-header,
-  .agenda-main,.agenda-events-panel,.today-feature-card,.today-event-card,
-  .event-next-feature
+  .agenda-main,.agenda-events-panel
 ) {
   background:var(--paper);
   box-shadow:none;
@@ -3399,3 +3398,17 @@ body .app .main .page[data-reader-page] :is(.reading-heading,.study-date-band,.d
   border-color:var(--edge);
 }
 body .app .main .page .reading .study-comment-input {background:#1d3642}
+
+/* Hoje: cartões de acesso distintos da superfície de leitura. */
+body .app .main .page[data-reader-page="today"] :is(.today-feature-card,.today-event-card) {
+  background:#254451;
+  border-color:#42606c;
+  box-shadow:0 4px 12px rgb(5 20 27 / 14%);
+}
+body .app .main .page[data-reader-page="today"] .event-next-feature {
+  background:transparent;
+  border-color:#42606c;
+}
+body .app .main .page[data-reader-page="today"] .today-feature-card:is(:hover,:focus-visible) {
+  border-color:#80a3ae;
+}
