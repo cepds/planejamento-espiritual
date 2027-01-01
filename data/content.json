@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-01T10:54:56.156Z",
+  "updatedAt": "2027-01-01T11:38:06.444Z",
   "timezone": "America/Sao_Paulo",
   "updateRules": {
     "daily": "00:00 de Brasília, com leituras antecipadas",
@@ -2425,7 +2425,7 @@
       "readingUrl": null
     }
   ],
-  "previousUpdatedAt": "2027-01-01T03:44:58.838Z",
+  "previousUpdatedAt": "2027-01-01T10:54:56.156Z",
   "errors": [
     "Texto diário não atualizado: Texto diário de 2027-01-01 não localizado no arquivo oficial."
   ],
