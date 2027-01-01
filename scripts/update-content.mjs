@@ -120,9 +120,48 @@ function midweekTargetDate(date) {
   return monday;
 }
 
+// A publicação de 2027 abreviou os dias úteis. Use a mesma gramática
+// para localizar a data e delimitar as próximas leituras, em qualquer ano.
+const dailyWeekdays = ['Domingo', 'Segunda(?:-feira)?', 'Terça(?:-feira)?',
+  'Quarta(?:-feira)?', 'Quinta(?:-feira)?', 'Sexta(?:-feira)?', 'Sábado'];
+const dailyHeadingPrefix = '(?:Data da celebração após o pôr do sol\\s+)?';
+const dailyOrdinal = '(?:\\s*\\.?\\s*[º°])?';
+const dailyAnyHeading = new RegExp(
+  `^${dailyHeadingPrefix}(?:${dailyWeekdays.join('|')}),\\s*\\d{1,2}${dailyOrdinal}\\s+de\\s+(?:${months.join('|')})$`, 'iu');
+
 function dailyHeadingPattern(date) {
-  const weekday = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'][date.getUTCDay()];
-  return new RegExp(`${weekday}, ${date.getUTCDate()}(?:\\.º)? de ${months[date.getUTCMonth()]}`);
+  return new RegExp(
+    `^${dailyHeadingPrefix}${dailyWeekdays[date.getUTCDay()]},\\s*${date.getUTCDate()}${dailyOrdinal}\\s+de\\s+${months[date.getUTCMonth()]}$`, 'iu');
+}
+
+export function parseDailyRtf(rtf, date) {
+  const year = date.getUTCFullYear();
+  const key = date.toISOString().slice(0, 10);
+  const paragraphs = rtfToParagraphs(rtf).split(/\n\n+/).filter(Boolean);
+  const headingPattern = dailyHeadingPattern(date);
+  const matches = paragraphs.flatMap((paragraph, index) => headingPattern.test(paragraph) ? [index] : []);
+  if (matches.length !== 1) throw new Error(`Texto diário de ${key} não localizado de forma única no arquivo oficial.`);
+  const start = matches[0] + 1;
+  const followingDate = new Date(date);
+  followingDate.setUTCDate(followingDate.getUTCDate() + 1);
+  const nextHeading = paragraphs.findIndex((paragraph, index) => index >= start && dailyAnyHeading.test(paragraph));
+  // Em dias intermediários, não publicar texto misturado com outra data.
+  if (followingDate.getUTCMonth() === date.getUTCMonth() &&
+      (nextHeading < 0 || !dailyHeadingPattern(followingDate).test(paragraphs[nextHeading]))) {
+    throw new Error(`Limite do texto diário de ${key} não localizado no arquivo oficial.`);
+  }
+  const selected = paragraphs.slice(start, nextHeading < 0 ? undefined : nextHeading)
+    .map(normalizeReferences);
+  const devotional = selected.shift() || '';
+  const separator = devotional.lastIndexOf(' — ');
+  const verse = separator > 0 ? devotional.slice(0, separator).trim() : devotional;
+  const reference = separator > 0 ? devotional.slice(separator + 3).trim() : '';
+  const content = selected.join('\n\n');
+  if (!verse || !reference || !content) throw new Error('Texto diário retornou formato inesperado no arquivo oficial.');
+  return {
+    date: key, verse, reference, content,
+    url: `https://wol.jw.org/pt/wol/h/r5/lp-t/${year}/${date.getUTCMonth() + 1}/${date.getUTCDate()}`
+  };
 }
 
 async function getDaily(date) {
@@ -132,24 +171,7 @@ async function getDaily(date) {
   const monthFile = media.files?.T?.RTF?.find((file) => file.track === date.getUTCMonth() + 1 && file.hasTrack);
   if (!monthFile?.file?.url) throw new Error(`Texto diário de ${months[date.getUTCMonth()]} não encontrado no JW.org.`);
   const rtf = await (await fetchWithTimeout(monthFile.file.url)).text();
-  const text = rtfToParagraphs(rtf);
-  const headingPattern = dailyHeadingPattern(date);
-  const heading = text.match(headingPattern);
-  if (heading?.index === undefined) throw new Error(`Texto diário de ${date.toISOString().slice(0, 10)} não localizado no arquivo oficial.`);
-  const remaining = text.slice(heading.index + heading[0].length).trim();
-  const nextHeading = remaining.match(/\n\n(?:Domingo|Segunda-feira|Terça-feira|Quarta-feira|Quinta-feira|Sexta-feira|Sábado), \d{1,2}(?:\.º)? de /)?.index;
-  const section = normalizeReferences((nextHeading === undefined ? remaining : remaining.slice(0, nextHeading)).trim());
-  const paragraphs = section.split(/\n\n+/).filter(Boolean);
-  const devotional = paragraphs.shift() || '';
-  const separator = devotional.lastIndexOf(' — ');
-  const verse = separator > 0 ? devotional.slice(0, separator).trim() : devotional;
-  const reference = separator > 0 ? devotional.slice(separator + 3).trim() : '';
-  const content = paragraphs.join('\n\n');
-  if (!verse || !reference || !content) throw new Error('Texto diário retornou formato inesperado no arquivo oficial.');
-  return {
-    date: date.toISOString().slice(0, 10), verse, reference, content,
-    url: `https://wol.jw.org/pt/wol/h/r5/lp-t/${year}/${date.getUTCMonth() + 1}/${date.getUTCDate()}`
-  };
+  return parseDailyRtf(rtf, date);
 }
 
 function tuesdayOf(date) {

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 process.env.SKIP_UPDATE_MAIN = '1';
-const { dailyHeadingPattern, midweekTargetDate, mondayOf, tuesdayOf, studyRange, rangeIncludes } = await import('./update-content.mjs');
+const { dailyHeadingPattern, parseDailyRtf, midweekTargetDate, mondayOf, tuesdayOf, studyRange, rangeIncludes } = await import('./update-content.mjs');
 
 function utcDate(value) {
   return new Date(`${value}T00:00:00Z`);
@@ -12,6 +12,64 @@ test('texto diário reconhece o primeiro dia com ordinal oficial', () => {
   const pattern = dailyHeadingPattern(utcDate('2026-09-01'));
   assert.match('Terça-feira, 1.º de setembro', pattern);
   assert.match('Terça-feira, 1 de setembro', pattern);
+});
+
+test('texto diário aceita cabeçalhos longos e curtos de todos os dias', () => {
+  for (const [date, short, long] of [
+    ['2027-01-01', 'Sexta, 1.º de janeiro', 'Sexta-feira, 1.º de janeiro'],
+    ['2027-01-02', 'Sábado, 2 de janeiro', 'Sábado, 2 de janeiro'],
+    ['2027-01-03', 'Domingo, 3 de janeiro', 'Domingo, 3 de janeiro'],
+    ['2027-01-04', 'Segunda, 4 de janeiro', 'Segunda-feira, 4 de janeiro'],
+    ['2027-01-05', 'Terça, 5 de janeiro', 'Terça-feira, 5 de janeiro'],
+    ['2027-01-06', 'Quarta, 6 de janeiro', 'Quarta-feira, 6 de janeiro'],
+    ['2027-01-07', 'Quinta, 7 de janeiro', 'Quinta-feira, 7 de janeiro'],
+  ]) {
+    const pattern = dailyHeadingPattern(utcDate(date));
+    assert.match(short, pattern);
+    assert.match(long, pattern);
+    assert.doesNotMatch('referência a ' + short, pattern);
+  }
+  assert.match('Sexta, 1º de janeiro', dailyHeadingPattern(utcDate('2027-01-01')));
+  assert.match('Sexta, 1.° de janeiro', dailyHeadingPattern(utcDate('2027-01-01')));
+  assert.doesNotMatch('Sexta, 10 de janeiro', dailyHeadingPattern(utcDate('2027-01-01')));
+});
+
+function dailyFixture(...paragraphs) {
+  return '{\\rtf1\\ansi ' + paragraphs.join('\\par ') + '\\par}';
+}
+
+test('importador delimita cada dia quando o cabeçalho seguinte não tem -feira', () => {
+  const rtf = dailyFixture(
+    'Domingo, 3 de janeiro', 'Versículo A — Referência A', 'Comentário A',
+    'Segunda, 4 de janeiro', 'Versículo B — Referência B', 'Comentário B',
+    'Terça-feira, 5 de janeiro', 'Versículo C — Referência C', 'Comentário C');
+  assert.equal(parseDailyRtf(rtf, utcDate('2027-01-03')).content, 'Comentário A');
+  const entry = parseDailyRtf(rtf, utcDate('2027-01-04'));
+  assert.deepEqual(entry, {date:'2027-01-04',verse:'Versículo B',reference:'Referência B',
+    content:'Comentário B',url:'https://wol.jw.org/pt/wol/h/r5/lp-t/2027/1/4'});
+});
+
+test('importador rejeita duplicidade ou ausência do próximo cabeçalho em vez de misturar datas', () => {
+  const ambiguous = dailyFixture('Segunda, 4 de janeiro', 'Verso — Ref', 'A',
+    'Segunda-feira, 4 de janeiro', 'Verso — Ref', 'B');
+  assert.throws(() => parseDailyRtf(ambiguous, utcDate('2027-01-04')), /forma única/);
+  const missing = dailyFixture('Segunda, 4 de janeiro', 'Verso — Ref', 'A',
+    'Quarta, 6 de janeiro', 'Verso — Ref', 'C');
+  assert.throws(() => parseDailyRtf(missing, utcDate('2027-01-04')), /Limite/);
+  assert.throws(() => parseDailyRtf(missing, utcDate('2027-01-05')), /forma única/);
+});
+
+test('dia da celebração com prefixo oficial é separado das demais leituras', () => {
+  const rtf = dailyFixture('Domingo, 21 de março', 'Verso A — Ref A', 'A',
+    'Data da celebração após o pôr do sol Segunda, 22 de março', 'Verso B — Ref B', 'B',
+    'Terça, 23 de março', 'Verso C — Ref C', 'C');
+  assert.equal(parseDailyRtf(rtf, utcDate('2027-03-21')).content, 'A');
+  assert.equal(parseDailyRtf(rtf, utcDate('2027-03-22')).content, 'B');
+});
+
+test('último dia do mês não exige cabeçalho do mês seguinte', () => {
+  const rtf = dailyFixture('Quinta-feira, 31 de dezembro', 'Verso — Ref', 'Última leitura.');
+  assert.equal(parseDailyRtf(rtf, utcDate('2026-12-31')).content, 'Última leitura.');
 });
 
 test('apostila permanece na semana atual de segunda a quinta', () => {
