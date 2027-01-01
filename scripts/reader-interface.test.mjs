@@ -609,7 +609,7 @@ test('nova lateral premium preserva rotas e exibe o ícone aprovado', async () =
   const svg = await read('icons/planejamento-espiritual.svg');
   assert.match(svg, /<svg/);
   assert.match(svg, /Planejamento Espiritual/);
-  assert.match(worker, /v71-family-editorial/);
+  assert.match(worker, /v72-narracao-pausada/);
   assert.match(worker, /\/icons\/pe-cobre\.png/);
 });
 
@@ -677,6 +677,8 @@ test('A Sentinela tem pré-carregamento semanal e vira na segunda sem depender d
 test('próximo evento permanece em Hoje e agenda completa na nova aba',()=>{const today=html.slice(html.indexOf('data-reader-page="today"'),html.indexOf('data-reader-page="meetings"'));assert.match(today,/id="event-next"/);assert.match(today,/href="#events"/);assert.match(html,/id="agenda-events-list"/);assert.match(html,/id="event-list"/);assert.match(events,/renderDashboard\(upcomingEvents\(ordered\)\)/);});
 
 test('Texto Diário tem player Kokoro vinculado à data, sem credenciais no navegador', async()=>{
+  assert.match(html, /<section class="daily-audio"[^>]*\bhidden>/);
+  assert.match(css, /\[hidden\]\{display:none!important\}/);
   assert.match(html, /<audio id="daily-audio-player" controls preload="none"/);
   assert.match(html, /id="daily-audio-speed"/);
   assert.match(reader, /renderDailyAudio\(content, selected\)/);
