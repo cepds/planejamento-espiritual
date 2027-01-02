@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-02T13:31:39.273Z",
+  "updatedAt": "2027-01-02T19:57:41.558Z",
   "timezone": "America/Sao_Paulo",
   "updateRules": {
     "daily": "00:00 de Brasília, com leituras antecipadas",
@@ -2439,7 +2439,7 @@
       "readingUrl": null
     }
   ],
-  "previousUpdatedAt": "2027-01-02T10:42:05.185Z",
+  "previousUpdatedAt": "2027-01-02T13:31:39.273Z",
   "errors": [],
   "updateHealth": {
     "expected": {
